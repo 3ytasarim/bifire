@@ -33,7 +33,7 @@ const CRUMBS = [
  * (kaydırdıkça dolan çizgi), SSS ve showroom. Fabrika showroom Tuzla'dadır; ilçe sayfaları şube iddiası taşımaz.
  */
 /** İl sayfası görseli (kartlarda küçük önizleme). */
-const provinceImage = (slug: string) => PROVINCES.find((p) => p.slug === slug)?.page.image?.url ?? null;
+const provinceImage = (slug: string) => PROVINCES.find((p) => p.slug === slug)?.page.image ?? null;
 
 export default function RegionsPage() {
   const districtCount = PROVINCE_NAMES.reduce((n, p) => n + p.districts.length, 0);
@@ -121,7 +121,7 @@ export default function RegionsPage() {
                   <span aria-hidden="true" className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full bg-ember/0 blur-3xl transition-colors duration-700 group-hover:bg-ember/20" />
                   {provinceImage(p.slug) ? (
                     <span className="relative -mx-6 -mt-6 mb-6 block aspect-[16/9] overflow-hidden">
-                      <Image src={provinceImage(p.slug)!} alt="" fill sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 92vw" className="object-cover transition-transform duration-[1.2s] group-hover:scale-105" />
+                      <Image src={provinceImage(p.slug)!.url} alt={provinceImage(p.slug)!.alt || `${p.name} şömine hizmet bölgesi`} fill sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 92vw" className="object-cover transition-transform duration-[1.2s] group-hover:scale-105" />
                     </span>
                   ) : null}
                   <span className="relative flex items-start justify-between gap-4">

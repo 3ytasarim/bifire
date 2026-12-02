@@ -252,7 +252,7 @@ export function HeaderBar({ companyName, logoUrl, phone, email, socials, categor
                             <div className="flex flex-col">
                               <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-bone">
                                 {odunlu?.image ? (
-                                  <Image src={odunlu.image} alt="" fill sizes="300px" className="object-cover transition-transform duration-[1.2s] ease-(--ease-premium) group-hover/mega:scale-[1.04]" />
+                                  <Image src={odunlu.image} alt={odunlu.imageAlt || odunlu.name} fill sizes="300px" className="object-cover transition-transform duration-[1.2s] ease-(--ease-premium) group-hover/mega:scale-[1.04]" />
                                 ) : (
                                   <span className="ember-placeholder absolute inset-0" />
                                 )}
@@ -325,7 +325,7 @@ export function HeaderBar({ companyName, logoUrl, phone, email, socials, categor
                     <li key={c.id}>
                       <Link href={c.href} className="flex min-h-12 items-center gap-3 text-[15px] text-ink">
                         <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-bone">
-                          {c.image ? <Image src={c.image} alt="" fill sizes="36px" className="object-cover" /> : <span className="ember-placeholder absolute inset-0" />}
+                          {c.image ? <Image src={c.image} alt={c.imageAlt || c.name} fill sizes="36px" className="object-cover" /> : <span className="ember-placeholder absolute inset-0" />}
                         </span>
                         {c.name}
                       </Link>

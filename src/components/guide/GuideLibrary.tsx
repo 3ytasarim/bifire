@@ -7,7 +7,7 @@ import { ArrowUpRight, Search, X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { GUIDE_CATEGORIES } from "@/content/guide";
 
-export type LibraryPost = { slug: string; href: string; title: string; excerpt: string | null; category: string | null; image: string | null };
+export type LibraryPost = { slug: string; href: string; title: string; excerpt: string | null; category: string | null; image: string | null; imageAlt: string | null };
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const STEP = 12;
@@ -83,7 +83,7 @@ export function GuideLibrary({ posts, initialQuery = "" }: { posts: LibraryPost[
             <motion.li key={p.slug} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.35, ease: EASE }}>
               <Link href={p.href} className="group flex h-full flex-col overflow-hidden rounded-[1.4rem] border border-linen bg-white transition-[border-color,box-shadow] duration-500 hover:border-ember/40 hover:shadow-[0_24px_48px_-28px_rgb(40_42_40/0.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember">
                 <span className="relative block aspect-[16/9] overflow-hidden bg-bone">
-                  {p.image ? <Image src={p.image} alt="" fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-700 ease-(--ease-premium) group-hover:scale-[1.03]" /> : <span className="ember-placeholder absolute inset-0" />}
+                  {p.image ? <Image src={p.image} alt={p.imageAlt || p.title} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-700 ease-(--ease-premium) group-hover:scale-[1.03]" /> : <span className="ember-placeholder absolute inset-0" />}
                   {catName(p.category) ? (
                     <span className="absolute top-3 left-3 rounded-full border border-white/40 bg-white/70 px-3 py-1 text-[10px] font-semibold tracking-[0.14em] text-ink uppercase backdrop-blur-md">{catName(p.category)}</span>
                   ) : null}

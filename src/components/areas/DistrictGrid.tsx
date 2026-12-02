@@ -14,7 +14,7 @@ const norm = (s: string) => s.toLocaleLowerCase("tr").normalize("NFD").replace(/
  * İl sayfasındaki ilçe kartları: anlık filtre + kart başına içerik odağı. Kartlar SSR'da tam listelenir.
  * `highlight`: vurgulanan ilçeler (ör. İstanbul öncelikli görüşme bölgeleri).
  */
-export function DistrictGrid({ provinceSlug, districts, highlight = [], imageNote }: { provinceSlug: string; districts: { name: string; slug: string; focus: string; image?: string | null }[]; highlight?: string[]; imageNote?: string | null }) {
+export function DistrictGrid({ provinceSlug, districts, highlight = [], imageNote }: { provinceSlug: string; districts: { name: string; slug: string; focus: string; image?: string | null; imageAlt?: string | null }[]; highlight?: string[]; imageNote?: string | null }) {
   const [q, setQ] = useState("");
   const needle = norm(q.trim());
   const shown = districts.filter((d) => !needle || norm(d.name).includes(needle));
@@ -48,7 +48,7 @@ export function DistrictGrid({ provinceSlug, districts, highlight = [], imageNot
                 >
                   {d.image ? (
                     <span className="relative block h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-bone">
-                      <Image src={d.image} alt="" fill sizes="64px" className="object-cover transition-transform duration-700 group-hover:scale-110" />
+                      <Image src={d.image} alt={d.imageAlt || `${d.name} şömine`} fill sizes="64px" className="object-cover transition-transform duration-700 group-hover:scale-110" />
                     </span>
                   ) : null}
                   <span className="min-w-0 flex-1">

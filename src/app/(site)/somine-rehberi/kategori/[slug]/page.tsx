@@ -73,7 +73,7 @@ export default async function GuideCategoryPage({ params, searchParams }: Props)
       />
 
       <section className="relative isolate overflow-hidden bg-ink text-white">
-        {cover?.coverImage ? <Image src={cover.coverImage} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-55" /> : null}
+        {cover?.coverImage ? <Image src={cover.coverImage} alt={cover.coverImageAlt || `${c.name} rehberi`} fill priority sizes="100vw" className="-z-10 object-cover opacity-55" /> : null}
         <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/75 to-ink/20" />
         <div className="shell pt-8 pb-14 sm:pt-10 sm:pb-20">
           <div className="[&_a]:text-white/70 [&_a:hover]:text-white [&_li]:text-white/90">
@@ -113,7 +113,7 @@ export default async function GuideCategoryPage({ params, searchParams }: Props)
             <Reveal>
               <Link href={routes.post(hub.slug)} className="group grid overflow-hidden rounded-[1.75rem] border border-linen bg-white transition-shadow duration-500 hover:shadow-[0_30px_60px_-34px_rgb(40_42_40/0.4)] md:grid-cols-12">
                 <span className="relative block aspect-[16/10] bg-bone md:col-span-7 md:aspect-auto md:min-h-[20rem]">
-                  {hub.coverImage ? <Image src={hub.coverImage} alt="" fill sizes="(min-width: 768px) 58vw, 100vw" className="object-cover" /> : <span className="ember-placeholder absolute inset-0" />}
+                  {hub.coverImage ? <Image src={hub.coverImage} alt={hub.coverImageAlt || hub.title} fill sizes="(min-width: 768px) 58vw, 100vw" className="object-cover" /> : <span className="ember-placeholder absolute inset-0" />}
                 </span>
                 <span className="flex flex-col justify-center p-7 sm:p-10 md:col-span-5">
                   <span className="text-[11px] font-semibold tracking-[0.2em] text-ember-ink uppercase">Önce bunu okuyun</span>
@@ -155,7 +155,7 @@ export default async function GuideCategoryPage({ params, searchParams }: Props)
                 <StaggerItem key={p.id} className="h-full">
                   <Link href={routes.post(p.slug)} className="group flex h-full flex-col overflow-hidden rounded-[1.4rem] border border-linen bg-white transition-[border-color,box-shadow] duration-500 hover:border-ember/40 hover:shadow-[0_24px_48px_-28px_rgb(40_42_40/0.35)]">
                     <span className="relative block aspect-[16/9] overflow-hidden bg-bone">
-                      {p.coverImage ? <Image src={p.coverImage} alt="" fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-700 ease-(--ease-premium) group-hover:scale-[1.03]" /> : <span className="ember-placeholder absolute inset-0" />}
+                      {p.coverImage ? <Image src={p.coverImage} alt={p.coverImageAlt || p.title} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-700 ease-(--ease-premium) group-hover:scale-[1.03]" /> : <span className="ember-placeholder absolute inset-0" />}
                       {p.subtopic ? <span className="absolute top-3 left-3 rounded-full border border-white/40 bg-white/70 px-3 py-1 text-[10px] font-semibold tracking-[0.12em] text-ink uppercase backdrop-blur-md">{p.subtopic}</span> : null}
                     </span>
                     <span className="flex flex-1 flex-col p-5">

@@ -9,7 +9,7 @@ import { AnimatePresence, motion, MotionConfig } from "motion/react";
 const ICONS: Record<string, typeof House> = { ilk: House, yenileme: Hammer, tasarim: PenTool, mimar: Compass, destek: LifeBuoy, elektrikli: Zap, bahce: Trees, belgeler: Layers };
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-export type PathPost = { href: string; title: string; category: string | null; image: string | null };
+export type PathPost = { href: string; title: string; category: string | null; image: string | null; imageAlt: string | null };
 export type PathView = { key: string; label: string; title: string; text: string; next: { label: string; href: string }; posts: PathPost[] };
 
 /**
@@ -81,7 +81,7 @@ export function GuidePaths({ paths }: { paths: PathView[] }) {
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span className="relative hidden h-14 w-20 shrink-0 overflow-hidden rounded-xl bg-bone sm:block">
-                      {p.image ? <Image src={p.image} alt="" fill sizes="80px" className="object-cover" /> : null}
+                      {p.image ? <Image src={p.image} alt={p.imageAlt || p.title} fill sizes="80px" className="object-cover" /> : null}
                     </span>
                     <span className="min-w-0 flex-1">
                       {p.category ? <span className="block text-[10px] font-semibold tracking-[0.16em] text-stone uppercase">{p.category}</span> : null}

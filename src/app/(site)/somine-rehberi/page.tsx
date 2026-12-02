@@ -60,9 +60,9 @@ export default async function GuidePage({ searchParams }: Props) {
     posts: p.nos
       .map((n) => byNo(posts, n))
       .filter((x): x is PostCardData => Boolean(x))
-      .map((x) => ({ href: routes.post(x.slug), title: x.title, category: guideCategoryBySlug(x.category)?.name ?? null, image: x.coverImage })),
+      .map((x) => ({ href: routes.post(x.slug), title: x.title, category: guideCategoryBySlug(x.category)?.name ?? null, image: x.coverImage, imageAlt: x.coverImageAlt })),
   }));
-  const library = posts.map((p) => ({ slug: p.slug, href: routes.post(p.slug), title: p.title, excerpt: p.excerpt, category: p.category, image: p.coverImage }));
+  const library = posts.map((p) => ({ slug: p.slug, href: routes.post(p.slug), title: p.title, excerpt: p.excerpt, category: p.category, image: p.coverImage, imageAlt: p.coverImageAlt }));
 
   return (
     <>
@@ -159,7 +159,7 @@ export default async function GuidePage({ searchParams }: Props) {
                   return (
                     <StaggerItem key={c.slug} className="h-full">
                       <Link href={routes.blogCategory(c.slug)} className="group relative block aspect-[4/3] overflow-hidden rounded-[1.6rem] bg-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember">
-                        {cover?.coverImage ? <Image src={cover.coverImage} alt="" fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-700 ease-(--ease-premium) group-hover:scale-[1.04]" /> : <span className="ember-placeholder absolute inset-0" />}
+                        {cover?.coverImage ? <Image src={cover.coverImage} alt={cover.coverImageAlt || `${c.name} rehberi`} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-700 ease-(--ease-premium) group-hover:scale-[1.04]" /> : <span className="ember-placeholder absolute inset-0" />}
                         <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-transparent" />
                         <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3 rounded-2xl border border-white/50 bg-white/65 p-4 backdrop-blur-xl transition-colors duration-500 group-hover:bg-white/80">
                           <span className="min-w-0">
@@ -196,7 +196,7 @@ export default async function GuidePage({ searchParams }: Props) {
                   <StaggerItem key={p.id} className="h-full">
                     <Link href={routes.post(p.slug)} className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-linen bg-white transition-[border-color,box-shadow] duration-500 hover:border-ember/40 hover:shadow-[0_24px_48px_-28px_rgb(40_42_40/0.35)]">
                       <span className="relative block aspect-[16/9] overflow-hidden bg-bone">
-                        {p.coverImage ? <Image src={p.coverImage} alt="" fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-700 ease-(--ease-premium) group-hover:scale-[1.03]" /> : <span className="ember-placeholder absolute inset-0" />}
+                        {p.coverImage ? <Image src={p.coverImage} alt={p.coverImageAlt || p.title} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-700 ease-(--ease-premium) group-hover:scale-[1.03]" /> : <span className="ember-placeholder absolute inset-0" />}
                       </span>
                       <span className="flex flex-1 items-start justify-between gap-4 p-5">
                         <span>
@@ -255,7 +255,7 @@ export default async function GuidePage({ searchParams }: Props) {
                 {latest.map((p) => (
                   <li key={p.id}>
                     <Link href={routes.post(p.slug)} className="group flex items-center gap-4 rounded-2xl border border-linen bg-paper p-2.5 pr-4 transition-colors hover:border-ember/40">
-                      <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-bone">{p.coverImage ? <Image src={p.coverImage} alt="" fill sizes="96px" className="object-cover" /> : null}</span>
+                      <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-bone">{p.coverImage ? <Image src={p.coverImage} alt={p.coverImageAlt || p.title} fill sizes="96px" className="object-cover" /> : null}</span>
                       <span className="line-clamp-2 flex-1 text-[14px] leading-snug font-semibold text-ink group-hover:text-ember-ink">{p.title}</span>
                       <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 text-ember-ink" />
                     </Link>

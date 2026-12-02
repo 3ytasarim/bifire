@@ -47,7 +47,7 @@ const FOCAL_CLS = "object-cover [object-position:var(--fx)_50%] md:[object-posit
 
 /** Masaüstü + mobil görsel (art direction) — <picture>, Next görsel optimizasyonu korunur. */
 function SlidePicture({ slide, first }: { slide: HeroSlideData & { desktopImage: string }; first: boolean }) {
-  const common = { alt: first ? (slide.imageAlt ?? "") : "", sizes: "100vw", fill: true as const, ...(first ? { priority: true } : { loading: "lazy" as const }) };
+  const common = { alt: slide.imageAlt || "Bifire şömine uygulaması", sizes: "100vw", fill: true as const, ...(first ? { priority: true } : { loading: "lazy" as const }) };
   const desktop = getImageProps({ ...common, src: slide.desktopImage }).props;
   const mobile = slide.mobileImage ? getImageProps({ ...common, src: slide.mobileImage }).props : null;
   const { style, ...img } = desktop;

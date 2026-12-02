@@ -354,7 +354,7 @@ export function DesignRequest() {
                   <div className="mt-6 grid gap-4 rounded-2xl border border-sand bg-white p-4 sm:grid-cols-[9rem_1fr] sm:p-5">
                     {photo ? (
                       <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-bone">
-                        <Image src={photo.url} alt="" fill unoptimized sizes="9rem" className="object-cover" />
+                        <Image src={photo.url} alt="Yüklediğiniz mekân fotoğrafı" fill unoptimized sizes="9rem" className="object-cover" />
                       </div>
                     ) : null}
                     <dl className={`grid gap-x-6 gap-y-2 sm:grid-cols-2 ${photo ? "" : "sm:col-span-2"}`}>
