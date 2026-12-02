@@ -9,6 +9,7 @@ import { MobileCta } from "@/components/site/MobileCta";
 import { ProductDrawings } from "@/components/site/ProductDrawings";
 import { ProductOptions } from "@/components/site/ProductOptions";
 import { RequestForm } from "@/components/site/RequestForm";
+import { RegionLinks } from "@/components/site/RegionLinks";
 import { RichText } from "@/components/site/RichText";
 import { TrustPoints } from "@/components/site/TrustPoints";
 import { ArrowFillButton } from "@/components/ui/arrow-fill-button";
@@ -17,6 +18,7 @@ import type { ModelPage } from "@/content/model-pages";
 import { PROCESS } from "@/content/company";
 import { familyOf, modelName } from "@/lib/collection";
 import { routes } from "@/lib/catalog";
+import { withInternalLinks } from "@/lib/internal-links";
 import { splitHtmlSections } from "@/lib/html-sections";
 import { formatSpec, groupOptions, keyValues, modelPath, variantGroupsOf, type CollectionModel } from "@/lib/models";
 import type { LocalContent } from "@/lib/local-content";
@@ -48,7 +50,7 @@ function Pill({ href, on, children }: { href: string; on: boolean; children: Rea
  * Koleksiyon modeli sayfası (ör. U Tipi Şömine 70'lik · Seri 01 · BF-U-01-70): seri/ölçü geçişi, öne çıkan değerler,
  * üretim detayları, modelin teknik tablosu + ölçü çizimleri, sekmeli tasarım/teknik/süreç metinleri, SSS ve teklif.
  */
-export function ModelView({
+export async function ModelView({
   product,
   models,
   model,
@@ -77,7 +79,7 @@ export function ModelView({
   // Kendi görseli olan model yalnız kendi görselini gösterir (başka modelin görseli galeride yer almaz).
   const gallery = page ? [{ url: page.image.url, alt: page.image.alt, width: page.image.width, height: page.image.height }] : galleryOf(product);
   const values = keyValues(model);
-  const story = splitHtmlSections(product.description);
+  const story = splitHtmlSections(await withInternalLinks(product.description, { self: [path], limits: { guide: 2, category: 1 } }));
   const section = (t: string) => story.sections.find((s) => s.title === t)?.html ?? "";
   const faqs = product.faqs.map((f) => ({ q: f.question, a: f.answer }));
   const details = product.features.filter((f) => f.title);
@@ -416,6 +418,8 @@ export function ModelView({
           </div>
         </div>
       </nav>
+
+      <RegionLinks />
 
       <MobileCta label="Bu model için teklif al" />
     </>

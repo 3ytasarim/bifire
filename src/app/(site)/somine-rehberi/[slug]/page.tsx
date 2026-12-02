@@ -9,9 +9,11 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { PostCard, ProductCard } from "@/components/site/Cards";
 import { GuideInvite } from "@/components/site/GuideInvite";
 import { JsonLd } from "@/components/site/JsonLd";
+import { RegionLinks } from "@/components/site/RegionLinks";
 import { RichText } from "@/components/site/RichText";
 import { formatDate, readingMinutes, routes } from "@/lib/catalog";
 import { getGuidePostsByNos, getPostBySlug, getRelatedPosts } from "@/lib/queries";
+import { withInternalLinks } from "@/lib/internal-links";
 import { htmlToText } from "@/lib/sanitize";
 import { getImageMeta } from "@/lib/seo/image-meta";
 import { articleNode, breadcrumbNode, faqNode, graph, ids, imageNode, webPageNode, type Crumb } from "@/lib/seo/json-ld";
@@ -53,8 +55,8 @@ export default async function PostPage({ params }: Props) {
   const related = planned.length ? planned : await getRelatedPosts({ id: post.id, tagSlugs: post.tags.map((t) => t.slug) });
   const category = guideCategoryBySlug(post.category);
   const next = post.nextStep ? NEXT_STEPS[post.nextStep] : null;
-  const body = withHeadingIds(post.content);
   const path = routes.post(post.slug);
+  const body = withHeadingIds(await withInternalLinks(post.content, { self: [path], prefer: related.map((p) => routes.post(p.slug)) }));
   const crumbs: Crumb[] = [
     { name: "Ana Sayfa", path: "/" },
     { name: "Şömine Rehberi", path: routes.blog },
@@ -189,6 +191,7 @@ export default async function PostPage({ params }: Props) {
         </section>
       ) : null}
       {next ? null : <GuideInvite />}
+      <RegionLinks />
     </>
   );
 }

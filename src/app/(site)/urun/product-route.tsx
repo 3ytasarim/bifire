@@ -24,6 +24,7 @@ import { ConceptImage, ImageNote, isThirdPartyBrand, ManufacturerPanel, NoPhotoP
 import { ShareSpaceButton } from "@/components/site/ShareSpaceButton";
 import { Button3D } from "@/components/ui/button-3d";
 import { RequestForm } from "@/components/site/RequestForm";
+import { RegionLinks } from "@/components/site/RegionLinks";
 import { RichText } from "@/components/site/RichText";
 import { keyFacts, routes, technicalRows, type TechRow } from "@/lib/catalog";
 import { getCollectionSiblings, getFormOptions, getProductBySlug, getRelatedProducts, getSoleProductCategory } from "@/lib/queries";
@@ -32,6 +33,7 @@ import { getImageMeta } from "@/lib/seo/image-meta";
 import { breadcrumbNode, faqNode, graph, ids, imageNode, productNode, webPageNode, type Crumb } from "@/lib/seo/json-ld";
 import { buildEntityMetadata, deriveDescription } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/seo/site";
+import { withInternalLinks } from "@/lib/internal-links";
 import { extractFaq, splitHtmlSections } from "@/lib/html-sections";
 import { FamilyView } from "@/components/collection/FamilyView";
 import { buildModels } from "@/lib/models";
@@ -142,7 +144,9 @@ export async function ProductRoute({ slug, at }: { slug: string; at: string }) {
   const bullets = product.features.filter((f) => !f.title);
   const details = product.features.filter((f) => f.title);
   const faqs = product.faqs.map((f) => ({ q: f.question, a: f.answer }));
-  const story = splitHtmlSections(product.description);
+  // Kategori metni de gösteriliyorsa iç bağlantılar oradadır (aynı sayfada iki kez eklenmez).
+  const self = [path, routes.category(category.slug, parent?.slug)];
+  const story = splitHtmlSections(categoryArticle ? product.description : await withInternalLinks(product.description, { self }));
   // Açıklamanın yanında gösterilecek ikinci görsel (kapaktan farklı ilk galeri görseli).
   const bandImage = gallery.find((g, i) => i > 0) ?? null;
   // Sayfadaki gerçek veriden türetilen sayılar (uydurma istatistik yok).
@@ -522,7 +526,7 @@ export async function ProductRoute({ slug, at }: { slug: string; at: string }) {
       <MobileCta label={optionGroups.length ? "Seçtiğim model için teklif al" : "Bu ürün için teklif al"} />
 
       {/* Tek ürünlü kategorinin uzun SEO metni (menü bu kategoriyi doğrudan bu sayfaya bağlar). */}
-      {categoryArticle ? <SeoArticle html={categoryArticle.content} name={categoryArticle.name} /> : null}
+      {categoryArticle ? <SeoArticle html={categoryArticle.content} name={categoryArticle.name} self={self} /> : <RegionLinks />}
 
       {related.length ? (
         <section aria-labelledby="benzer" className="bg-paper py-16 sm:py-24">

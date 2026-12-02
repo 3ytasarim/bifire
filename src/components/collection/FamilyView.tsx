@@ -6,11 +6,13 @@ import { FaqList } from "@/components/site/FaqList";
 import { JsonLd } from "@/components/site/JsonLd";
 import { MobileCta } from "@/components/site/MobileCta";
 import { RequestForm } from "@/components/site/RequestForm";
+import { RegionLinks } from "@/components/site/RegionLinks";
 import { RichText } from "@/components/site/RichText";
 import { TrustPoints } from "@/components/site/TrustPoints";
 import { Button3D } from "@/components/ui/button-3d";
 import { familyOf, modelName } from "@/lib/collection";
 import { routes } from "@/lib/catalog";
+import { withInternalLinks } from "@/lib/internal-links";
 import { extractFaq, splitHtmlSections } from "@/lib/html-sections";
 import { SeoArticle } from "@/components/site/SeoArticle";
 import { formatSpec, keyValues, modelPath, variantGroupsOf, type CollectionModel } from "@/lib/models";
@@ -29,7 +31,7 @@ const NOTE = "Ölçü etiketleri nominal model adlarıdır; gerçek ölçünün 
  * Koleksiyon ailesi sayfası (ör. U Tipi Odunlu Şömine): kısa tanıtım + seri/ölçü modelleri + planlama metni + SSS.
  * Ayrıntılı teknik bilgi, çizim ve üretim detayları her modelin kendi sayfasındadır (sade aile sayfası).
  */
-export function FamilyView({
+export async function FamilyView({
   product,
   models,
   crumbs,
@@ -50,7 +52,9 @@ export function FamilyView({
   const path = routes.product(product.slug);
   const family = familyOf(product);
   const gallery = galleryOf(product);
-  const story = splitHtmlSections(product.description);
+  // Kategori metni de gösteriliyorsa iç bağlantılar oradadır (aynı sayfada iki kez eklenmez).
+  const self = [path, routes.category(product.category.slug, product.category.parent?.slug)];
+  const story = splitHtmlSections(categoryArticle ? product.description : await withInternalLinks(product.description, { self }));
   const collection = product.category.parent ?? product.category;
   const planning = story.sections.filter((s) => s.title === "Tasarım ve kullanım" || s.title === "Teknik değerlendirme");
   const faqs = product.faqs.map((f) => ({ q: f.question, a: f.answer }));
@@ -218,7 +222,7 @@ export function FamilyView({
         </div>
       </nav>
 
-      {categoryArticle ? <SeoArticle html={categoryArticle.content} name={categoryArticle.name} /> : null}
+      {categoryArticle ? <SeoArticle html={categoryArticle.content} name={categoryArticle.name} self={self} /> : <RegionLinks />}
 
       <MobileCta label="Teklif al" />
     </>

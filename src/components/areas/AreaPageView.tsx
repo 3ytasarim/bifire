@@ -13,6 +13,7 @@ import { ArrowFillButton } from "@/components/ui/arrow-fill-button";
 import { PRIORITY_DISTRICTS } from "@/content/regions";
 import { districtOption, PROVINCES, SHOWROOM_AREA, type AreaPage, type Province } from "@/content/service-areas";
 import { routes } from "@/lib/catalog";
+import { linkSections } from "@/lib/internal-links";
 import type { LocalContent } from "@/lib/local-content";
 import type { ProductCardData } from "@/lib/queries";
 import { breadcrumbNode, faqNode, graph, imageNode, serviceNode, webPageNode } from "@/lib/seo/json-ld";
@@ -25,7 +26,7 @@ type FormOptions = { categories: { id: string; name: string }[]; products: { id:
  * İl ve ilçe hizmet sayfası (ortak görünüm). İl sayfasında ilçe kartları, ilçe sayfasında aynı ilin diğer ilçeleri
  * gösterilir. Metin: content/service-areas (Word paketi). Şube iddiası yok — fabrika showroom Tuzla'dadır.
  */
-export function AreaPageView({ province, district, products, form, local }: { province: Province; district: AreaPage | null; products: ProductCardData[]; form: FormOptions; local?: LocalContent | null }) {
+export async function AreaPageView({ province, district, products, form, local }: { province: Province; district: AreaPage | null; products: ProductCardData[]; form: FormOptions; local?: LocalContent | null }) {
   const page = district ?? province.page;
   const isProvince = !district;
   const path = district ? routes.region(province.slug, district.slug) : routes.province(province.slug);
@@ -45,6 +46,7 @@ export function AreaPageView({ province, district, products, form, local }: { pr
   const siblingsShown = orderedSiblings.slice(0, VISIBLE);
   const siblingsMore = orderedSiblings.slice(VISIBLE);
   const otherProvinces = PROVINCES.filter((p) => p.slug !== province.slug);
+  const linked = await linkSections(page.sections, { self: [path], limits: { guide: 3, category: 1 } });
   const cta = page.cta || `${district?.name ?? province.name} projem için görüşme talep et`;
 
   return (
@@ -100,6 +102,7 @@ export function AreaPageView({ province, district, products, form, local }: { pr
           </h2>
           <AreaArticle
             sections={page.sections}
+            linked={linked}
             labelledBy="bolge-icerik"
             aside={
               <dl className="space-y-5 rounded-2xl border border-linen bg-white p-6">

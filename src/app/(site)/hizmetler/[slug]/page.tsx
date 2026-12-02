@@ -93,7 +93,7 @@ export default async function ServicePage({ params }: Props) {
       <ProcessSteps />
 
       {/* Uzun metin, SSS ve rehber bağlantıları (hizmet sayfası Word paketi). */}
-      <SeoArticle html={service.article} name={service.name} />
+      <SeoArticle html={service.article} name={service.name} self={[path]} />
 
       <section id="basvuru" aria-labelledby="hizmet-basvuru" className="scroll-mt-28 border-t border-sand bg-bone py-16 sm:py-24">
         <div className="shell grid gap-12 lg:grid-cols-12">

@@ -4,7 +4,9 @@ import { CountUp, GrowLine, Reveal, Stagger, StaggerItem } from "@/components/mo
 import { ArticleNav } from "@/components/site/ArticleNav";
 import { FaqList } from "@/components/site/FaqList";
 import { GuideInvite } from "@/components/site/GuideInvite";
+import { RegionLinks } from "@/components/site/RegionLinks";
 import { RichText } from "@/components/site/RichText";
+import { withInternalLinks } from "@/lib/internal-links";
 import { extractFaq, isFaqTitle, splitHtmlSections } from "@/lib/html-sections";
 
 const GUIDE_TITLE = /rehber(i|in)den ilgili/i;
@@ -24,8 +26,8 @@ function subParts(html: string) {
  * kart ızgarası. SSS akordeon, "Şömine Rehberinden ilgili içerikler" bağlantı kartları. Metnin tamamı SSR HTML'indedir;
  * FAQPage şeması sayfada `extractFaq` ile aynı içerikten üretilir.
  */
-export function SeoArticle({ html, name }: { html: string | null | undefined; name: string }) {
-  const { lead, sections } = splitHtmlSections(html);
+export async function SeoArticle({ html, name, self }: { html: string | null | undefined; name: string; /** Sayfanın kendi adresi (ve canonical eşdeğeri): metin içi bağlantı bunlara verilmez. */ self: string[] }) {
+  const { lead, sections } = splitHtmlSections(await withInternalLinks(html, { self }));
   if (!lead && !sections.length) return null;
 
   const faqSection = sections.find((s) => isFaqTitle(s.title));
@@ -58,7 +60,7 @@ export function SeoArticle({ html, name }: { html: string | null | undefined; na
             <div className="relative grid gap-10 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-8">
                 <p className="eyebrow text-ember">{name} rehberi</p>
-                {lead ? <RichText html={lead} className="mt-6 [--tw-prose-body:rgb(255_255_255/0.82)] [&_p]:text-[17px] [&_p]:leading-relaxed sm:[&_p]:text-[19px]" /> : null}
+                {lead ? <RichText html={lead} className="mt-6 [--tw-prose-body:rgb(255_255_255/0.82)] [--tw-prose-links:white] [&_p]:text-[17px] [&_p]:leading-relaxed sm:[&_p]:text-[19px]" /> : null}
               </div>
               <ul className="grid grid-cols-3 gap-3 lg:col-span-4">
                 {stats.map((s) => (
@@ -163,6 +165,8 @@ export function SeoArticle({ html, name }: { html: string | null | undefined; na
           </div>
         </section>
       ) : null}
+
+      <RegionLinks />
     </>
   );
 }

@@ -54,6 +54,8 @@ export async function CategoryRoute({ kategori, at }: { kategori: string; at: st
     ...(category.parent ? [{ name: category.parent.name, path: routes.category(category.parent.slug) }] : []),
     { name: category.name, path },
   ];
+  // Tek ürünlü kategori: menü ve canonical ürün sayfasını gösterir; metin kendi ürününe bağlanmaz.
+  const self = [path, ...(products.length === 1 ? [routes.product(products[0]!.slug, products[0]!.category.slug)] : [])];
   const imageMeta = category.image ? await getImageMeta(category.image) : null;
   const description = category.metaDescription || deriveDescription(category.description, category.content);
 
@@ -119,7 +121,7 @@ export async function CategoryRoute({ kategori, at }: { kategori: string; at: st
             </div>
           </section>
         ))}
-        <SeoArticle html={category.content} name={category.name} />
+        <SeoArticle html={category.content} name={category.name} self={self} />
         {category.content ? null : <GuideInvite />}
       </>
     );
@@ -133,7 +135,7 @@ export async function CategoryRoute({ kategori, at }: { kategori: string; at: st
     return (
       <>
         {jsonLd}
-        <CollectionView category={category} products={products} modelCounts={modelCounts} crumbs={crumbs} copy={copy} article={<SeoArticle html={category.content} name={category.name} />} />
+        <CollectionView category={category} products={products} modelCounts={modelCounts} crumbs={crumbs} copy={copy} article={<SeoArticle html={category.content} name={category.name} self={self} />} />
       </>
     );
   }
@@ -186,7 +188,7 @@ export async function CategoryRoute({ kategori, at }: { kategori: string; at: st
         </div>
       </section>
 
-      <SeoArticle html={category.content} name={category.name} />
+      <SeoArticle html={category.content} name={category.name} self={self} />
       {category.content ? null : <GuideInvite />}
     </>
   );
