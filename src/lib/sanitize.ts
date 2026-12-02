@@ -40,11 +40,14 @@ export function sanitizeRichText(html: string | null | undefined): string {
     allowedAttributes: {
       a: ["href", "rel", "target"],
       img: ["src", "alt", "width", "height"],
+      h2: ["id"],
     },
     allowedSchemes: ["http", "https", "mailto", "tel"],
     allowedSchemesByTag: { img: ["http", "https"] },
     allowProtocolRelative: false,
     transformTags: {
+      // Yalnızca içindekiler menüsünün kimlikleri (withHeadingIds) korunur; başka id kabul edilmez.
+      h2: (tagName, attribs) => ({ tagName, attribs: /^bolum-[0-9]+$/.test(attribs.id ?? "") ? { id: attribs.id! } : ({} as Record<string, string>) }),
       a: (tagName, attribs) => {
         const href = attribs.href ?? "";
         const external = /^https?:\/\//i.test(href);
