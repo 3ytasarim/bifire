@@ -17,7 +17,6 @@ import { breadcrumbNode, graph, itemListNode, webPageNode } from "@/lib/seo/json
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
-export const dynamicParams = false;
 
 export function generateStaticParams() {
   return GUIDE_CATEGORIES.map((c) => ({ slug: c.slug }));

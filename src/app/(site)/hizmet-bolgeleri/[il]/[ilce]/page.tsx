@@ -5,7 +5,6 @@ import { FLAT_REGION_PROVINCE, FLAT_REGION_SUFFIX, routes } from "@/lib/catalog"
 import { districtMetadata, DistrictContent, loadDistrict } from "../../district";
 
 export const revalidate = 300;
-export const dynamicParams = false;
 
 export function generateStaticParams() {
   // Yeni adres (armutlu-somine) + eski adres (armutlu → kalıcı yönlendirme).

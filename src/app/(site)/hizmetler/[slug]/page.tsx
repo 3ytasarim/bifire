@@ -16,7 +16,6 @@ import { breadcrumbNode, faqNode, graph, serviceNode, webPageNode } from "@/lib/
 import { buildStaticPageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
-export const dynamicParams = false;
 
 const SEO_KEY = { "ozel-olcu-somine-tasarimi": "hizmet-ozel-olcu", "somine-montaji": "hizmet-montaj" } as const;
 type Slug = keyof typeof SEO_KEY;
