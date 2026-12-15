@@ -35,6 +35,7 @@ export type PostFormData = {
   canonicalUrl: string | null;
   ogImage: string | null;
   noIndex: boolean;
+  schemaJsonLd: string | null;
 };
 
 export function PostForm({ post, products, knownTags }: { post?: PostFormData | null; products: { id: string; label: string; hint?: string }[]; knownTags: string[] }) {
@@ -53,6 +54,21 @@ export function PostForm({ post, products, knownTags }: { post?: PostFormData | 
             <MultiPicker name="productIds" label="Ürünler" options={products} defaultValue={p?.productIds ?? []} />
           </Section>
           <SeoFields defaults={p ?? {}} fallbackTitle={p?.title ?? ""} fallbackDescription={p?.excerpt ?? undefined} urlPath={`/somine-rehberi/${p?.slug ?? ""}`} fallbackImage={p?.coverImage} />
+          <Section
+            title="Ek schema (JSON-LD)"
+            description="Sayfa zaten Article, BreadcrumbList, WebPage ve (SSS varsa) FAQPage schema’sı üretir. Buraya yalnızca ek schema ekleyin (ör. HowTo, VideoObject); aynı türü ikinci kez eklemeyin."
+          >
+            <TextArea
+              name="schemaJsonLd"
+              label="Schema kodu"
+              rows={10}
+              spellCheck={false}
+              defaultValue={p?.schemaJsonLd ?? ""}
+              placeholder={`<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "HowTo",\n  ...\n}\n</script>`}
+              style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: 13 }}
+              hint="JSON veya <script type=&quot;application/ld+json&quot;> bloğu yapıştırabilirsiniz; kayıtta doğrulanır, hatalıysa kaydedilmez. İçerik editörünün HTML modunda yapıştırılan schema kodu da otomatik olarak buraya taşınır."
+            />
+          </Section>
         </div>
         <div className="space-y-6">
           <Section title="Yayın">

@@ -569,6 +569,8 @@ model BlogPost {
   canonicalUrl    String?
   ogImage         String?
   noIndex         Boolean @default(false)
+  /// Panelden girilen ek schema (JSON-LD); doğrulanmış JSON, sitede ayrı script olarak basılır.
+  schemaJsonLd    String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

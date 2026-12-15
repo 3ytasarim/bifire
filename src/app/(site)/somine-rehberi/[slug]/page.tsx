@@ -9,6 +9,7 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { PostCard, ProductCard } from "@/components/site/Cards";
 import { GuideInvite } from "@/components/site/GuideInvite";
 import { JsonLd } from "@/components/site/JsonLd";
+import { storedJsonLd } from "@/lib/admin/json-ld-field";
 import { RegionLinks } from "@/components/site/RegionLinks";
 import { RichText } from "@/components/site/RichText";
 import { formatDate, readingMinutes, routes } from "@/lib/catalog";
@@ -97,6 +98,10 @@ export default async function PostPage({ params }: Props) {
           faqNode(path, extractFaq(post.content)),
         )}
       />
+      {/* Panelden girilen ek schema (yazı başına, doğrulanmış JSON). */}
+      {storedJsonLd(post.schemaJsonLd).map((node, i) => (
+        <JsonLd key={i} data={node} />
+      ))}
 
       <article className="bg-paper">
         <header className="shell max-w-5xl pt-8 pb-12 sm:pt-10 sm:pb-16">

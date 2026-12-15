@@ -10,12 +10,14 @@ import { prisma } from "@/lib/db";
 import { recordSlugChange } from "@/lib/redirects";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { GUIDE_CATEGORIES, NEXT_STEPS } from "@/content/guide";
+import { extractJsonLdScripts, formatJsonLd, parseJsonLd } from "@/lib/admin/json-ld-field";
 
 const schema = z.object({
   title: required("Başlık", 200),
   slug: slugField,
   excerpt: optional(500),
   content: z.string().max(300_000),
+  schemaJsonLd: z.string().max(60_000),
   coverImage: optionalImage,
   coverImageAlt: optional(250),
   author: optional(120),
@@ -37,13 +39,13 @@ const schema = z.object({
   guideNo: z
     .string()
     .trim()
-    .refine((v) => v === "" || (/^d+$/.test(v) && Number(v) >= 1 && Number(v) <= 9999), "Geçerli bir numara girin.")
+    .refine((v) => v === "" || (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 9999), "Geçerli bir numara girin.")
     .transform((v) => (v ? Number(v) : null)),
   relatedNos: z
     .string()
     .trim()
     .max(60)
-    .refine((v) => v === "" || /^d+(s*,s*d+)*$/.test(v), "Numaraları virgülle ayırın (ör. 009, 056).")
+    .refine((v) => v === "" || /^\d+(\s*,\s*\d+)*$/.test(v), "Numaraları virgülle ayırın (ör. 009, 056).")
     .transform((v) => v || null),
   nextStep: z
     .string()
@@ -55,10 +57,18 @@ const schema = z.object({
 export async function savePost(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireAdmin();
   const id = String(formData.get("id") ?? "") || null;
-  const parsed = schema.safeParse({ content: "", tags: "", publishedAt: "", category: "", subtopic: "", guideNo: "", relatedNos: "", nextStep: "", ...formObject(formData) });
+  const parsed = schema.safeParse({ content: "", schemaJsonLd: "", tags: "", publishedAt: "", category: "", subtopic: "", guideNo: "", relatedNos: "", nextStep: "", ...formObject(formData) });
   if (!parsed.success) return zodErrors(parsed.error);
-  const { tags, ...d } = parsed.data;
-  const content = sanitizeRichText(d.content);
+  const { tags, schemaJsonLd: rawSchema, ...d } = parsed.data;
+  // Editörün HTML modunda içeriğe yapıştırılan JSON-LD script blokları schema alanına taşınır
+  // (sanitize-html script etiketlerini siler; kod kaybolmasın).
+  const moved = extractJsonLdScripts(d.content);
+  const fromField = parseJsonLd(rawSchema);
+  if (!fromField.ok) return fail(fromField.error, { schemaJsonLd: fromField.error });
+  const fromContent = parseJsonLd(moved.blocks.map((b) => `<script type="application/ld+json">${b}</script>`).join(""));
+  if (!fromContent.ok) return fail(`İçerikteki schema kodu: ${fromContent.error}`, { content: fromContent.error });
+  const schemaJsonLd = formatJsonLd([...fromField.nodes, ...fromContent.nodes]);
+  const content = sanitizeRichText(moved.html);
   if (d.published && !content) return fail("Yayınlanacak yazının içeriği boş olamaz.", { content: "İçerik yazın veya taslak olarak kaydedin." });
 
   if (d.guideNo) {
@@ -70,7 +80,7 @@ export async function savePost(_prev: ActionState, formData: FormData): Promise<
   const productIds = ids(formData, "productIds");
   // Yayınlanıyorsa ve tarih girilmediyse şimdiki zaman; taslakta tarih korunur.
   const publishedAt = d.published ? (d.publishedAt ?? new Date()) : d.publishedAt;
-  const data = { ...d, content: content || null, publishedAt, author: d.author ?? user.name };
+  const data = { ...d, schemaJsonLd, content: content || null, publishedAt, author: d.author ?? user.name };
 
   let savedId = id;
   let previousSlug: string | null = null;

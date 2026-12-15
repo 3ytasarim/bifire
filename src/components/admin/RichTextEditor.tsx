@@ -7,6 +7,7 @@ import TiptapImage from "@tiptap/extension-image";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import {
   Bold,
+  CodeXml,
   Heading2,
   Heading3,
   Heading4,
@@ -26,6 +27,12 @@ import {
 import { useFieldError, useMarkDirty } from "./AdminForm";
 import { currentTitle } from "./form-title";
 import { MediaLibrary } from "./MediaLibrary";
+import { extractJsonLdScripts } from "@/lib/admin/json-ld-field";
+
+/** HTML modunda okunabilirlik için blok kapanışlarından sonra satır sonu. */
+function prettyHtml(html: string): string {
+  return html.replace(/(<\/(?:p|h2|h3|h4|ul|ol|li|blockquote|figure|table)>|<hr\s*\/?>)(?!\n)/g, "$1\n").trim();
+}
 
 /**
  * Blog / ürün / proje / kategori içerikleri için zengin metin editörü (Tiptap v3 — Mezbaha ve SYMC'de
@@ -40,6 +47,25 @@ export function RichTextEditor({ name, label, defaultValue, placeholder = "Yazma
   const markDirty = useMarkDirty();
   const error = useFieldError(name);
   const editorWrapRef = useRef<HTMLDivElement>(null);
+  // HTML (kaynak) modu: içerik doğrudan düzenlenir; görsel moda dönerken editör şemasına göre süzülür.
+  const [source, setSource] = useState(false);
+  // Görsel moda dönerken ayrılan JSON-LD script blokları (editör şeması script tutmaz); kayıtta sunucu bunları ayırır.
+  const [scripts, setScripts] = useState("");
+
+  function toggleSource() {
+    if (!editor) return;
+    if (!source) {
+      setHtml(prettyHtml(html) + (scripts ? `\n${scripts}` : ""));
+      setScripts("");
+      setSource(true);
+      return;
+    }
+    const { html: rest, blocks } = extractJsonLdScripts(html);
+    setScripts(blocks.map((b) => `<script type="application/ld+json">${b}</script>`).join("\n"));
+    editor.commands.setContent(rest, { emitUpdate: false });
+    setHtml(editor.isEmpty ? "" : editor.getHTML());
+    setSource(false);
+  }
 
   const editor = useEditor({
     immediatelyRender: false, // Next.js SSR hydration uyumu
@@ -69,9 +95,9 @@ export function RichTextEditor({ name, label, defaultValue, placeholder = "Yazma
   return (
     <div ref={editorWrapRef}>
       <p className="mb-1.5 text-sm font-medium text-neutral-800">{label}</p>
-      <input type="hidden" name={name} value={html} />
+      <input type="hidden" name={name} value={scripts ? `${html}\n${scripts}` : html} />
       <div className={`border bg-white ${error ? "border-red-500" : "border-neutral-300"} focus-within:border-ink`}>
-        {editor ? <Toolbar editor={editor} onLink={() => {
+        {editor ? <Toolbar editor={editor} source={source} onSource={toggleSource} onLink={() => {
           setLinkUrl(editor.getAttributes("link").href ?? "");
           setLinkOpen(true);
         }} onImage={() => setMediaOpen(true)} /> : <div className="h-11 border-b border-neutral-200 bg-neutral-50" />}
@@ -104,7 +130,26 @@ export function RichTextEditor({ name, label, defaultValue, placeholder = "Yazma
             </button>
           </div>
         ) : null}
-        <EditorContent editor={editor} />
+        <div hidden={source}>
+          <EditorContent editor={editor} />
+        </div>
+        {source ? (
+          <textarea
+            aria-label={`${label} (HTML)`}
+            value={html}
+            spellCheck={false}
+            onChange={(e) => {
+              setHtml(e.target.value);
+              markDirty();
+            }}
+            className="block min-h-96 w-full resize-y bg-white px-4 py-3 font-mono text-[13px] leading-relaxed outline-none"
+          />
+        ) : null}
+        {scripts ? (
+          <p className="border-t border-neutral-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">
+            İçerikte schema (JSON-LD) kodu var. Blog yazılarında kayıtta “Ek schema” alanına taşınır; diğer içeriklerde script kodu kaydedilmez.
+          </p>
+        ) : null}
       </div>
       {error ? <p className="mt-1.5 text-sm text-red-700">{error}</p> : null}
       <MediaLibrary
@@ -128,7 +173,7 @@ function applyLink(editor: Editor, raw: string) {
   editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
 }
 
-function Toolbar({ editor, onLink, onImage }: { editor: Editor; onLink: () => void; onImage: () => void }) {
+function Toolbar({ editor, source, onSource, onLink, onImage }: { editor: Editor; source: boolean; onSource: () => void; onLink: () => void; onImage: () => void }) {
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -148,7 +193,7 @@ function Toolbar({ editor, onLink, onImage }: { editor: Editor; onLink: () => vo
     }),
   });
   const c = () => editor.chain().focus();
-  const items: { label: string; icon: React.ComponentType<{ className?: string }>; run: () => void; active?: boolean; disabled?: boolean; sep?: boolean }[] = [
+  const items: { label: string; icon: React.ComponentType<{ className?: string }>; run: () => void; active?: boolean; disabled?: boolean; sep?: boolean; text?: string }[] = [
     { label: "Paragraf", icon: Pilcrow, run: () => c().setParagraph().run(), active: s.p },
     { label: "Başlık 2", icon: Heading2, run: () => c().toggleHeading({ level: 2 }).run(), active: s.h2 },
     { label: "Başlık 3", icon: Heading3, run: () => c().toggleHeading({ level: 3 }).run(), active: s.h3 },
@@ -164,8 +209,9 @@ function Toolbar({ editor, onLink, onImage }: { editor: Editor; onLink: () => vo
     { label: "Bağlantıyı kaldır", icon: Unlink, run: () => c().extendMarkRange("link").unsetLink().run(), disabled: !s.link },
     { label: "Görsel ekle", icon: ImagePlus, run: onImage, sep: true },
     { label: "Geri al", icon: Undo2, run: () => c().undo().run(), disabled: !s.canUndo },
-    { label: "Yinele", icon: Redo2, run: () => c().redo().run(), disabled: !s.canRedo },
-  ];
+    { label: "Yinele", icon: Redo2, run: () => c().redo().run(), disabled: !s.canRedo, sep: true },
+  ].map((it) => (source ? { ...it, active: false, disabled: true } : it));
+  items.push({ label: source ? "Görsel düzenleyiciye dön" : "HTML olarak düzenle", icon: CodeXml, run: onSource, active: source, text: "HTML" });
   return (
     <div role="toolbar" aria-label="Metin biçimlendirme" className="sticky top-0 z-10 flex flex-wrap items-center gap-0.5 border-b border-neutral-200 bg-neutral-50 p-1">
       {items.map((it) => {
@@ -180,9 +226,10 @@ function Toolbar({ editor, onLink, onImage }: { editor: Editor; onLink: () => vo
               disabled={it.disabled}
               onMouseDown={(e) => e.preventDefault()}
               onClick={it.run}
-              className={`flex h-9 w-9 items-center justify-center transition-colors disabled:opacity-30 ${it.active ? "bg-ink text-white" : "hover:bg-neutral-200"}`}
+              className={`flex h-9 ${it.text ? "gap-1.5 px-2.5 text-xs font-semibold" : "w-9"} items-center justify-center transition-colors disabled:opacity-30 ${it.active ? "bg-ink text-white" : "hover:bg-neutral-200"}`}
             >
               <Icon className="h-4 w-4" />
+              {it.text ? <span>{it.text}</span> : null}
             </button>
             {it.sep ? <span aria-hidden="true" className="mx-1 h-6 w-px bg-neutral-300" /> : null}
           </span>
