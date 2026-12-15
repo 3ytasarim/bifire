@@ -7,4 +7,6 @@ import { revalidatePath } from "next/cache";
  */
 export function revalidateSite() {
   revalidatePath("/", "layout");
+  // Site haritası (metadata route) ayrıca açıkça tazelenir: <lastmod> içerik kaydedildiği an güncellenir.
+  revalidatePath("/sitemap.xml");
 }
