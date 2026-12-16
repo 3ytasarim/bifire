@@ -4,6 +4,8 @@ import { Flash, PageHeader } from "@/components/admin/ui";
 import { deletePost } from "../actions";
 import { getKnownTags, getPostForm, getProductOptions } from "../data";
 import { PostForm } from "../PostForm";
+import { prisma } from "@/lib/db";
+import { postSchemaNodes, schemaPreview } from "@/lib/seo/page-schema";
 
 export const metadata = { title: "Yazı düzenle" };
 
@@ -12,6 +14,9 @@ export default async function EditPostPage({ params, searchParams }: { params: P
   const [post, products, knownTags] = await Promise.all([getPostForm(id), getProductOptions(), getKnownTags()]);
   if (!post) notFound();
   const { updatedAt, ...form } = post;
+  // Sitede şu an basılan otomatik schema (müşteri kopyalayıp düzenleyebilsin).
+  const raw = await prisma.blogPost.findUnique({ where: { id }, include: { tags: { select: { name: true } } } });
+  const preview = raw ? schemaPreview(await postSchemaNodes(raw)) : null;
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -24,7 +29,7 @@ export default async function EditPostPage({ params, searchParams }: { params: P
         </div>
       </div>
       <Flash message={kaydedildi ? (post.published ? "Yazı kaydedildi ve yayında." : "Taslak kaydedildi.") : null} />
-      <PostForm key={updatedAt.toISOString()} post={form} products={products} knownTags={knownTags} />
+      <PostForm key={updatedAt.toISOString()} post={form} products={products} knownTags={knownTags} schemaPreview={preview} />
     </div>
   );
 }

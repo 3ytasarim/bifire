@@ -39,7 +39,7 @@ export type PostFormData = {
   schemaJsonLd: string | null;
 };
 
-export function PostForm({ post, products, knownTags }: { post?: PostFormData | null; products: { id: string; label: string; hint?: string }[]; knownTags: string[] }) {
+export function PostForm({ post, products, knownTags, schemaPreview }: { post?: PostFormData | null; products: { id: string; label: string; hint?: string }[]; knownTags: string[]; schemaPreview?: string | null }) {
   const p = post;
   return (
     <AdminForm action={savePost}>
@@ -55,7 +55,7 @@ export function PostForm({ post, products, knownTags }: { post?: PostFormData | 
             <MultiPicker name="productIds" label="Ürünler" options={products} defaultValue={p?.productIds ?? []} />
           </Section>
           <SeoFields defaults={p ?? {}} fallbackTitle={p?.title ?? ""} fallbackDescription={p?.excerpt ?? undefined} urlPath={`/somine-rehberi/${p?.slug ?? ""}`} fallbackImage={p?.coverImage} />
-          <SchemaField defaultValue={p?.schemaJsonLd} auto="Organization, WebSite, WebPage, Article, BreadcrumbList ve (SSS varsa) FAQPage" />
+          <SchemaField defaultValue={p?.schemaJsonLd} preview={schemaPreview} />
         </div>
         <div className="space-y-6">
           <Section title="Yayın">

@@ -9,17 +9,16 @@ import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { PostCard, ProductCard } from "@/components/site/Cards";
 import { GuideInvite } from "@/components/site/GuideInvite";
 import { JsonLd } from "@/components/site/JsonLd";
-import { storedJsonLd } from "@/lib/admin/json-ld-field";
+import { mergeSchema, postSchemaNodes } from "@/lib/seo/page-schema";
 import { RegionLinks } from "@/components/site/RegionLinks";
 import { RichText } from "@/components/site/RichText";
 import { formatDate, readingMinutes, routes } from "@/lib/catalog";
 import { getGuidePostsByNos, getPostBySlug, getRelatedPosts } from "@/lib/queries";
 import { withInternalLinks } from "@/lib/internal-links";
 import { htmlToText } from "@/lib/sanitize";
-import { getImageMeta } from "@/lib/seo/image-meta";
-import { articleNode, breadcrumbNode, faqNode, graph, ids, imageNode, webPageNode, type Crumb } from "@/lib/seo/json-ld";
-import { extractFaq, withHeadingIds } from "@/lib/html-sections";
-import { buildEntityMetadata, deriveDescription } from "@/lib/seo/metadata";
+import { withHeadingIds } from "@/lib/html-sections";
+import type { Crumb } from "@/lib/seo/json-ld";
+import { buildEntityMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
 
@@ -65,43 +64,11 @@ export default async function PostPage({ params }: Props) {
     { name: post.title, path },
   ];
   const text = htmlToText(post.content);
-  const description = post.metaDescription || deriveDescription(post.excerpt, post.content);
-  const coverMeta = post.coverImage ? await getImageMeta(post.coverImage) : null;
 
   return (
     <>
-      <JsonLd
-        data={graph(
-          post.coverImage ? imageNode(path, { url: post.coverImage, alt: post.coverImageAlt || post.title, meta: coverMeta }) : null,
-          webPageNode({
-            path,
-            name: post.title,
-            description,
-            hasBreadcrumb: true,
-            hasPrimaryImage: Boolean(post.coverImage),
-            mainEntityId: ids.article(path),
-            datePublished: post.publishedAt,
-            dateModified: post.updatedAt,
-          }),
-          breadcrumbNode(path, crumbs),
-          articleNode({
-            path,
-            headline: post.title,
-            description,
-            image: post.coverImage,
-            authorName: post.author,
-            datePublished: post.publishedAt,
-            dateModified: post.updatedAt,
-            keywords: post.tags.map((t) => t.name),
-            wordCount: text ? text.split(/\s+/).length : undefined,
-          }),
-          faqNode(path, extractFaq(post.content)),
-        )}
-      />
-      {/* Panelden girilen ek schema (yazı başına, doğrulanmış JSON). */}
-      {storedJsonLd(post.schemaJsonLd).map((node, i) => (
-        <JsonLd key={i} data={node} />
-      ))}
+      {/* Otomatik schema; panelden girilen kod aynı türün yerine geçer, yeni türler eklenir. */}
+      <JsonLd data={mergeSchema(await postSchemaNodes(post), post.schemaJsonLd)} />
 
       <article className="bg-paper">
         <header className="shell max-w-5xl pt-8 pb-12 sm:pt-10 sm:pb-16">

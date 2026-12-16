@@ -5,7 +5,7 @@ import { ProductCard } from "@/components/site/Cards";
 import { EmptyState } from "@/components/site/EmptyState";
 import { GuideInvite } from "@/components/site/GuideInvite";
 import { JsonLd } from "@/components/site/JsonLd";
-import { storedJsonLd } from "@/lib/admin/json-ld-field";
+import { categorySchemaNodes, mergeSchema } from "@/lib/seo/page-schema";
 import { PageHero } from "@/components/site/PageHero";
 import { SeoArticle } from "@/components/site/SeoArticle";
 import { ImageNote } from "@/components/site/ProductBrandParts";
@@ -13,10 +13,8 @@ import { routes } from "@/lib/catalog";
 import { getCategoryBySlug, getCategoryProducts, getModelCounts, getSoleProductCategory } from "@/lib/queries";
 import { CollectionView } from "@/components/collection/CollectionView";
 import { collectionCopy } from "@/lib/collection";
-import { extractFaq } from "@/lib/html-sections";
-import { getImageMeta } from "@/lib/seo/image-meta";
-import { breadcrumbNode, faqNode, graph, imageNode, itemListNode, webPageNode, type Crumb } from "@/lib/seo/json-ld";
-import { buildEntityMetadata, deriveDescription } from "@/lib/seo/metadata";
+import type { Crumb } from "@/lib/seo/json-ld";
+import { buildEntityMetadata } from "@/lib/seo/metadata";
 
 /**
  * Kategori sayfası (iki kökten servis edilir: /somine-modelleri/[kategori] ve /urunler/[kategori] — bkz.
@@ -57,22 +55,9 @@ export async function CategoryRoute({ kategori, at }: { kategori: string; at: st
   ];
   // Tek ürünlü kategori: menü ve canonical ürün sayfasını gösterir; metin kendi ürününe bağlanmaz.
   const self = [path, ...(products.length === 1 ? [routes.product(products[0]!.slug, products[0]!.category.slug)] : [])];
-  const imageMeta = category.image ? await getImageMeta(category.image) : null;
-  const description = category.metaDescription || deriveDescription(category.description, category.content);
 
-  const jsonLd = (
-    <JsonLd
-      data={graph(
-        category.image ? imageNode(path, { url: category.image, alt: category.imageAlt || category.name, meta: imageMeta }) : null,
-        webPageNode({ path, name: category.name, description, type: "CollectionPage", hasBreadcrumb: true, hasPrimaryImage: Boolean(category.image), dateModified: category.updatedAt }),
-        breadcrumbNode(path, crumbs),
-        products.length ? itemListNode(path, products.map((p) => ({ name: p.name, path: routes.product(p.slug, p.category.slug) }))) : null,
-        faqNode(path, extractFaq(category.content)),
-      )}
-    />
-  );
-  // Panelden girilen ek schema (doğrulanmış JSON).
-  const extraJsonLd = storedJsonLd(category.schemaJsonLd).map((node, i) => <JsonLd key={i} data={node} />);
+  // Otomatik schema; panelden girilen kod aynı türün yerine geçer, yeni türler eklenir.
+  const jsonLd = <JsonLd data={mergeSchema(await categorySchemaNodes(category, products), category.schemaJsonLd)} />;
 
   // Alt kategorilerinde çok sayıda ürün olan grup (ör. Elektrikli → 2 Boyutlu / 3 Boyutlu): alt kategori başına
   // ürün ızgarası (ilk 8 ürün + tümü bağlantısı). Ürün ailesi kartları yerine katalog düzeni.
@@ -83,7 +68,6 @@ export async function CategoryRoute({ kategori, at }: { kategori: string; at: st
     return (
       <>
         {jsonLd}
-        {extraJsonLd}
         <PageHero crumbs={crumbs} eyebrow={category.parent?.name ?? "Ürünler"} title={category.heroTitle || category.name} intro={category.description} image={category.image} imageAlt={category.imageAlt || category.name}>
           <nav aria-label={`${category.name} alt kategorileri`}>
             <ul className="flex flex-wrap gap-2">
@@ -139,7 +123,6 @@ export async function CategoryRoute({ kategori, at }: { kategori: string; at: st
     return (
       <>
         {jsonLd}
-        {extraJsonLd}
         <CollectionView category={category} products={products} modelCounts={modelCounts} crumbs={crumbs} copy={copy} article={<SeoArticle html={category.content} name={category.name} self={self} />} />
       </>
     );
@@ -148,7 +131,6 @@ export async function CategoryRoute({ kategori, at }: { kategori: string; at: st
   return (
     <>
       {jsonLd}
-        {extraJsonLd}
       <PageHero crumbs={crumbs} eyebrow={category.parent?.name ?? "Ürünler"} title={category.heroTitle || category.name} intro={category.description} image={category.image} imageAlt={category.imageAlt || category.name}>
         {category.children.length ? (
           <nav aria-label={`${category.name} alt kategorileri`}>

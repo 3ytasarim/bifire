@@ -62,7 +62,7 @@ export async function savePost(_prev: ActionState, formData: FormData): Promise<
   const { tags, schemaJsonLd: rawSchema, ...d } = parsed.data;
   // Editörün HTML modunda içeriğe yapıştırılan JSON-LD script blokları schema alanına taşınır
   // (sanitize-html script etiketlerini siler; kod kaybolmasın).
-  const sch = collectSchemaInput(rawSchema, d.content, "post");
+  const sch = collectSchemaInput(rawSchema, d.content);
   if (!sch.ok) return fail(sch.error, { [sch.field]: sch.error });
   const schemaJsonLd = sch.schemaJsonLd;
   const content = sanitizeRichText(sch.contentHtml);

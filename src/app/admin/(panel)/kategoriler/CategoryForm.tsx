@@ -11,7 +11,7 @@ import { SeoFields } from "@/components/admin/SeoFields";
 import { SlugFields } from "@/components/admin/SlugFields";
 import { saveCategory } from "./actions";
 
-export function CategoryForm({ category, parents }: { category?: ProductCategory | null; parents: { id: string; name: string }[] }) {
+export function CategoryForm({ category, parents, schemaPreview }: { category?: ProductCategory | null; parents: { id: string; name: string }[]; schemaPreview?: string | null }) {
   const c = category;
   return (
     <AdminForm action={saveCategory}>
@@ -46,7 +46,7 @@ export function CategoryForm({ category, parents }: { category?: ProductCategory
             <RichTextEditor name="content" label="İçerik" defaultValue={c?.content} />
           </Section>
           <SeoFields defaults={c ?? {}} fallbackTitle={c?.name ?? ""} fallbackDescription={c?.description ?? undefined} urlPath={routes.category(c?.slug ?? "")} fallbackImage={c?.image} />
-          <SchemaField defaultValue={c?.schemaJsonLd} auto="Organization, WebSite, CollectionPage, BreadcrumbList, ItemList (ürünler) ve (SSS varsa) FAQPage" />
+          <SchemaField defaultValue={c?.schemaJsonLd} preview={schemaPreview} />
         </div>
         <div className="space-y-6">
           <Section title="Yayın">

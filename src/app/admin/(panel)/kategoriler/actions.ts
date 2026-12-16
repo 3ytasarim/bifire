@@ -36,8 +36,8 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
   const parsed = schema.safeParse({ schemaJsonLd: "", ...formObject(formData) });
   if (!parsed.success) return zodErrors(parsed.error);
   const { schemaJsonLd: rawSchema, ...d } = parsed.data;
-  // HTML modunda içeriğe yapıştırılan ld+json blokları schema alanına taşınır; sitenin ürettiği türler reddedilir.
-  const sch = collectSchemaInput(rawSchema, d.content, "category");
+  // HTML modunda içeriğe yapıştırılan ld+json blokları schema alanına taşınır (site geneli türler reddedilir).
+  const sch = collectSchemaInput(rawSchema, d.content);
   if (!sch.ok) return fail(sch.error, { [sch.field]: sch.error });
 
   // Hiyerarşi en fazla 2 seviye: üst kategori kendisi olamaz ve kendisi bir alt kategori olamaz.
