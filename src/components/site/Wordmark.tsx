@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 /** Varsayılan marka logosu (şeffaf PNG, 740×196): BI antrasit, FIRE bronz. */
-const DEFAULT_LOGO = "/brand/bifire-logo.png";
+export const DEFAULT_LOGO = "/brand/bifire-logo.png";
 
 /**
  * Marka işareti. Admin > Site Ayarları'ndan logo yüklenirse (logoUrl) o kullanılır, yoksa varsayılan logo.

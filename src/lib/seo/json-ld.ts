@@ -50,7 +50,7 @@ const intlPhone = (p: string) => {
   return d.startsWith("90") ? `+${d}` : d.startsWith("0") ? `+90${d.slice(1)}` : p;
 };
 /** Adresin sonundaki 5 haneli posta kodu (ör. "… İstanbul 34956"). */
-const postalCodeOf = (a: string) => a.match(/(d{5})s*$/)?.[1];
+const postalCodeOf = (a: string) => a.match(/\b(\d{5})\s*$/)?.[1];
 /** Hizmet bölgesi illeri (content/service-areas: 17 il). */
 const AREA_SERVED = PROVINCE_NAMES.map((p) => p.name);
 
@@ -72,7 +72,8 @@ export function organizationNode(s: SiteSettings, logo?: { url: string; meta: Im
             contentUrl: absoluteUrl(logo.url),
             ...(logo.meta ? { width: logo.meta.width, height: logo.meta.height } : {}),
           },
-          image: { "@id": ids.logo() },
+          // Google Rich Results "image": doğrudan URL (logo; showroom fotoğrafı eklenince öne alınabilir).
+          image: absoluteUrl(logo.url),
         }
       : {}),
     ...(s.footerDescription ? { description: s.footerDescription } : {}),
@@ -80,7 +81,7 @@ export function organizationNode(s: SiteSettings, logo?: { url: string; meta: Im
     ...(s.phone ? { telephone: intlPhone(s.phone) } : {}),
     address: {
       "@type": "PostalAddress",
-      ...(s.address ? { streetAddress: s.address.replace(/,?s*Tuzla,s*İstanbuls*d{5}s*$/, "") } : {}),
+      ...(s.address ? { streetAddress: s.address.replace(/,?\s*Tuzla,\s*İstanbul\s*\d{5}\s*$/, "") } : {}),
       ...(s.address && postalCodeOf(s.address) ? { postalCode: postalCodeOf(s.address) } : {}),
       addressLocality: LOCALITY.locality,
       addressRegion: LOCALITY.region,

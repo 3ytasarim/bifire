@@ -11,6 +11,7 @@ import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
 import { getFormOptions } from "@/lib/queries";
 import { getSiteSettings } from "@/lib/settings";
 import { getImageMeta } from "@/lib/seo/image-meta";
+import { DEFAULT_LOGO } from "@/components/site/Wordmark";
 import { graph, organizationNode, websiteNode } from "@/lib/seo/json-ld";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,12 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [s, [formCategories, formProducts]] = await Promise.all([getSiteSettings(), getFormOptions()]);
-  const logoMeta = s.logoUrl ? await getImageMeta(s.logoUrl) : null;
+  // Schema logosu sitede görünen logoyla aynı: panelde yüklenen, yoksa varsayılan marka logosu.
+  const logoSrc = s.logoUrl || DEFAULT_LOGO;
+  const logoMeta = await getImageMeta(logoSrc);
 
   return (
     <>
       {/* Organization + WebSite: site genelinde TEK tanım; sayfa şemaları bunlara @id ile bağlanır. */}
-      <JsonLd data={graph(organizationNode(s, s.logoUrl ? { url: s.logoUrl, meta: logoMeta } : undefined), websiteNode(s))} />
+      <JsonLd data={graph(organizationNode(s, { url: logoSrc, meta: logoMeta }), websiteNode(s))} />
       <Header />
       <main id="icerik" tabIndex={-1} className="outline-none">
         {children}
