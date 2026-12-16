@@ -5,6 +5,7 @@ import { ProductCard } from "@/components/site/Cards";
 import { EmptyState } from "@/components/site/EmptyState";
 import { GuideInvite } from "@/components/site/GuideInvite";
 import { JsonLd } from "@/components/site/JsonLd";
+import { storedJsonLd } from "@/lib/admin/json-ld-field";
 import { PageHero } from "@/components/site/PageHero";
 import { SeoArticle } from "@/components/site/SeoArticle";
 import { ImageNote } from "@/components/site/ProductBrandParts";
@@ -70,6 +71,8 @@ export async function CategoryRoute({ kategori, at }: { kategori: string; at: st
       )}
     />
   );
+  // Panelden girilen ek schema (doğrulanmış JSON).
+  const extraJsonLd = storedJsonLd(category.schemaJsonLd).map((node, i) => <JsonLd key={i} data={node} />);
 
   // Alt kategorilerinde çok sayıda ürün olan grup (ör. Elektrikli → 2 Boyutlu / 3 Boyutlu): alt kategori başına
   // ürün ızgarası (ilk 8 ürün + tümü bağlantısı). Ürün ailesi kartları yerine katalog düzeni.
@@ -80,6 +83,7 @@ export async function CategoryRoute({ kategori, at }: { kategori: string; at: st
     return (
       <>
         {jsonLd}
+        {extraJsonLd}
         <PageHero crumbs={crumbs} eyebrow={category.parent?.name ?? "Ürünler"} title={category.heroTitle || category.name} intro={category.description} image={category.image} imageAlt={category.imageAlt || category.name}>
           <nav aria-label={`${category.name} alt kategorileri`}>
             <ul className="flex flex-wrap gap-2">
@@ -135,6 +139,7 @@ export async function CategoryRoute({ kategori, at }: { kategori: string; at: st
     return (
       <>
         {jsonLd}
+        {extraJsonLd}
         <CollectionView category={category} products={products} modelCounts={modelCounts} crumbs={crumbs} copy={copy} article={<SeoArticle html={category.content} name={category.name} self={self} />} />
       </>
     );
@@ -143,6 +148,7 @@ export async function CategoryRoute({ kategori, at }: { kategori: string; at: st
   return (
     <>
       {jsonLd}
+        {extraJsonLd}
       <PageHero crumbs={crumbs} eyebrow={category.parent?.name ?? "Ürünler"} title={category.heroTitle || category.name} intro={category.description} image={category.image} imageAlt={category.imageAlt || category.name}>
         {category.children.length ? (
           <nav aria-label={`${category.name} alt kategorileri`}>

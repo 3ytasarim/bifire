@@ -66,3 +66,48 @@ export function storedJsonLd(stored: string | null | undefined): Node[] {
   const r = parseJsonLd(stored);
   return r.ok ? r.nodes.map((n) => ("@context" in n ? n : { "@context": "https://schema.org", ...n })) : [];
 }
+
+/** Sayfa türüne göre sitenin zaten otomatik ürettiği schema türleri (ek alana girilirse çakışır). */
+export const AUTO_SCHEMA_TYPES = {
+  common: ["Organization", "LocalBusiness", "HomeAndConstructionBusiness", "WebSite"],
+  post: ["WebPage", "BreadcrumbList", "Article", "BlogPosting", "NewsArticle", "FAQPage"],
+  category: ["WebPage", "CollectionPage", "BreadcrumbList", "ItemList", "FAQPage"],
+} as const;
+
+function flatten(nodes: Node[]): Node[] {
+  return nodes.flatMap((n) => (Array.isArray(n["@graph"]) ? flatten(n["@graph"] as Node[]) : [n]));
+}
+
+/**
+ * Site zaten aynı türü (veya aynı @id'yi) üretiyorsa ek schema reddedilir: çift FAQPage Search Console'da
+ * hata verir, aynı @id ile çelişen değerler Google'ın birleştirdiği varlığı bozar.
+ */
+export function rejectAutoSchema(nodes: Node[], page: "post" | "category"): string | null {
+  const blocked = new Set<string>([...AUTO_SCHEMA_TYPES.common, ...AUTO_SCHEMA_TYPES[page]]);
+  const clash = new Set<string>();
+  for (const n of flatten(nodes)) {
+    for (const t of [n["@type"]].flat()) if (typeof t === "string" && blocked.has(t)) clash.add(t);
+    const id = typeof n["@id"] === "string" ? n["@id"] : "";
+    if (/#(organization|website|webpage|breadcrumb|itemlist|faq|primaryimage|article|logo)$/i.test(id)) clash.add(`@id ${id.replace(/^.*#/, "#")}`);
+  }
+  if (!clash.size) return null;
+  return `Bu sayfa şu schema'ları zaten otomatik üretiyor: ${[...clash].join(", ")}. Bunları kaldırıp yalnızca ek türleri girin (ör. HowTo, VideoObject); aynı tür ikinci kez basılırsa Google'da hata/çakışma oluşur.`;
+}
+
+/**
+ * Formdaki schema alanı + içerik editörüne yapıştırılmış ld+json bloklarını birleştirip doğrular.
+ * Dönüş: saklanacak değer ve script'lerden arındırılmış içerik HTML'i; ya da alan hatası.
+ */
+export function collectSchemaInput(rawField: string, contentHtml: string, page: "post" | "category"):
+  | { ok: true; schemaJsonLd: string | null; contentHtml: string }
+  | { ok: false; field: "schemaJsonLd" | "content"; error: string } {
+  const moved = extractJsonLdScripts(contentHtml);
+  const fromField = parseJsonLd(rawField);
+  if (!fromField.ok) return { ok: false, field: "schemaJsonLd", error: fromField.error };
+  const fromContent = parseJsonLd(moved.blocks.map((b) => `<script type="application/ld+json">${b}</script>`).join(""));
+  if (!fromContent.ok) return { ok: false, field: "content", error: `İçerikteki schema kodu: ${fromContent.error}` };
+  const nodes = [...fromField.nodes, ...fromContent.nodes];
+  const dup = rejectAutoSchema(nodes, page);
+  if (dup) return { ok: false, field: fromField.nodes.length ? "schemaJsonLd" : "content", error: dup };
+  return { ok: true, schemaJsonLd: formatJsonLd(nodes), contentHtml: moved.html };
+}

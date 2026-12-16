@@ -6,6 +6,7 @@ import { AdminForm, SaveBar } from "@/components/admin/AdminForm";
 import { Checkbox, Section, SelectInput, TextArea, TextInput } from "@/components/admin/fields";
 import { ImagePicker } from "@/components/admin/ImagePicker";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
+import { SchemaField } from "@/components/admin/SchemaField";
 import { SeoFields } from "@/components/admin/SeoFields";
 import { SlugFields } from "@/components/admin/SlugFields";
 import { saveCategory } from "./actions";
@@ -45,6 +46,7 @@ export function CategoryForm({ category, parents }: { category?: ProductCategory
             <RichTextEditor name="content" label="İçerik" defaultValue={c?.content} />
           </Section>
           <SeoFields defaults={c ?? {}} fallbackTitle={c?.name ?? ""} fallbackDescription={c?.description ?? undefined} urlPath={routes.category(c?.slug ?? "")} fallbackImage={c?.image} />
+          <SchemaField defaultValue={c?.schemaJsonLd} auto="Organization, WebSite, CollectionPage, BreadcrumbList, ItemList (ürünler) ve (SSS varsa) FAQPage" />
         </div>
         <div className="space-y-6">
           <Section title="Yayın">

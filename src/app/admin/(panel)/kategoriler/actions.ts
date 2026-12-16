@@ -9,6 +9,7 @@ import { routes } from "@/lib/catalog";
 import { prisma } from "@/lib/db";
 import { recordSlugChange } from "@/lib/redirects";
 import { sanitizeRichText } from "@/lib/sanitize";
+import { collectSchemaInput } from "@/lib/admin/json-ld-field";
 
 const schema = z.object({
   name: required("Kategori adı", 120),
@@ -21,6 +22,7 @@ const schema = z.object({
   approachTitle: optional(160),
   approachText: optional(2000),
   content: z.string().max(100_000),
+  schemaJsonLd: z.string().max(60_000),
   image: optionalImage,
   imageAlt: optional(250),
   sortOrder: int(0, 9999),
@@ -31,9 +33,12 @@ const schema = z.object({
 export async function saveCategory(_prev: ActionState, formData: FormData): Promise<ActionState> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "") || null;
-  const parsed = schema.safeParse(formObject(formData));
+  const parsed = schema.safeParse({ schemaJsonLd: "", ...formObject(formData) });
   if (!parsed.success) return zodErrors(parsed.error);
-  const d = parsed.data;
+  const { schemaJsonLd: rawSchema, ...d } = parsed.data;
+  // HTML modunda içeriğe yapıştırılan ld+json blokları schema alanına taşınır; sitenin ürettiği türler reddedilir.
+  const sch = collectSchemaInput(rawSchema, d.content, "category");
+  if (!sch.ok) return fail(sch.error, { [sch.field]: sch.error });
 
   // Hiyerarşi en fazla 2 seviye: üst kategori kendisi olamaz ve kendisi bir alt kategori olamaz.
   if (d.parentId) {
@@ -46,7 +51,7 @@ export async function saveCategory(_prev: ActionState, formData: FormData): Prom
     }
   }
 
-  const data = { ...d, content: sanitizeRichText(d.content) || null };
+  const data = { ...d, schemaJsonLd: sch.schemaJsonLd, content: sanitizeRichText(sch.contentHtml) || null };
   let savedId = id;
   try {
     if (id) {

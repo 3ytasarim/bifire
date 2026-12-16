@@ -6,6 +6,7 @@ import { GUIDE_CATEGORIES, NEXT_STEPS } from "@/content/guide";
 import { ImagePicker } from "@/components/admin/ImagePicker";
 import { MultiPicker } from "@/components/admin/MultiPicker";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
+import { SchemaField } from "@/components/admin/SchemaField";
 import { SeoFields } from "@/components/admin/SeoFields";
 import { SlugFields } from "@/components/admin/SlugFields";
 import { savePost } from "./actions";
@@ -54,21 +55,7 @@ export function PostForm({ post, products, knownTags }: { post?: PostFormData | 
             <MultiPicker name="productIds" label="Ürünler" options={products} defaultValue={p?.productIds ?? []} />
           </Section>
           <SeoFields defaults={p ?? {}} fallbackTitle={p?.title ?? ""} fallbackDescription={p?.excerpt ?? undefined} urlPath={`/somine-rehberi/${p?.slug ?? ""}`} fallbackImage={p?.coverImage} />
-          <Section
-            title="Ek schema (JSON-LD)"
-            description="Sayfa zaten Article, BreadcrumbList, WebPage ve (SSS varsa) FAQPage schema’sı üretir. Buraya yalnızca ek schema ekleyin (ör. HowTo, VideoObject); aynı türü ikinci kez eklemeyin."
-          >
-            <TextArea
-              name="schemaJsonLd"
-              label="Schema kodu"
-              rows={10}
-              spellCheck={false}
-              defaultValue={p?.schemaJsonLd ?? ""}
-              placeholder={`<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "HowTo",\n  ...\n}\n</script>`}
-              style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", fontSize: 13 }}
-              hint="JSON veya <script type=&quot;application/ld+json&quot;> bloğu yapıştırabilirsiniz; kayıtta doğrulanır, hatalıysa kaydedilmez. İçerik editörünün HTML modunda yapıştırılan schema kodu da otomatik olarak buraya taşınır."
-            />
-          </Section>
+          <SchemaField defaultValue={p?.schemaJsonLd} auto="Organization, WebSite, WebPage, Article, BreadcrumbList ve (SSS varsa) FAQPage" />
         </div>
         <div className="space-y-6">
           <Section title="Yayın">

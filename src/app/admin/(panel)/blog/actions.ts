@@ -10,7 +10,7 @@ import { prisma } from "@/lib/db";
 import { recordSlugChange } from "@/lib/redirects";
 import { sanitizeRichText } from "@/lib/sanitize";
 import { GUIDE_CATEGORIES, NEXT_STEPS } from "@/content/guide";
-import { extractJsonLdScripts, formatJsonLd, parseJsonLd } from "@/lib/admin/json-ld-field";
+import { collectSchemaInput } from "@/lib/admin/json-ld-field";
 
 const schema = z.object({
   title: required("Başlık", 200),
@@ -62,13 +62,10 @@ export async function savePost(_prev: ActionState, formData: FormData): Promise<
   const { tags, schemaJsonLd: rawSchema, ...d } = parsed.data;
   // Editörün HTML modunda içeriğe yapıştırılan JSON-LD script blokları schema alanına taşınır
   // (sanitize-html script etiketlerini siler; kod kaybolmasın).
-  const moved = extractJsonLdScripts(d.content);
-  const fromField = parseJsonLd(rawSchema);
-  if (!fromField.ok) return fail(fromField.error, { schemaJsonLd: fromField.error });
-  const fromContent = parseJsonLd(moved.blocks.map((b) => `<script type="application/ld+json">${b}</script>`).join(""));
-  if (!fromContent.ok) return fail(`İçerikteki schema kodu: ${fromContent.error}`, { content: fromContent.error });
-  const schemaJsonLd = formatJsonLd([...fromField.nodes, ...fromContent.nodes]);
-  const content = sanitizeRichText(moved.html);
+  const sch = collectSchemaInput(rawSchema, d.content, "post");
+  if (!sch.ok) return fail(sch.error, { [sch.field]: sch.error });
+  const schemaJsonLd = sch.schemaJsonLd;
+  const content = sanitizeRichText(sch.contentHtml);
   if (d.published && !content) return fail("Yayınlanacak yazının içeriği boş olamaz.", { content: "İçerik yazın veya taslak olarak kaydedin." });
 
   if (d.guideNo) {

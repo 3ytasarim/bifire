@@ -147,7 +147,7 @@ export function RichTextEditor({ name, label, defaultValue, placeholder = "Yazma
         ) : null}
         {scripts ? (
           <p className="border-t border-neutral-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">
-            İçerikte schema (JSON-LD) kodu var. Blog yazılarında kayıtta “Ek schema” alanına taşınır; diğer içeriklerde script kodu kaydedilmez.
+            İçerikte schema (JSON-LD) kodu var. Blog yazılarında ve kategorilerde kayıtta “Ek schema” alanına taşınır; diğer içeriklerde script kodu kaydedilmez.
           </p>
         ) : null}
       </div>
