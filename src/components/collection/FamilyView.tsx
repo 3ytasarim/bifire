@@ -17,7 +17,8 @@ import { extractFaq, splitHtmlSections } from "@/lib/html-sections";
 import { SeoArticle } from "@/components/site/SeoArticle";
 import { formatSpec, keyValues, modelPath, variantGroupsOf, type CollectionModel } from "@/lib/models";
 import type { ProductDetail } from "@/lib/queries";
-import { breadcrumbNode, faqNode, graph, itemListNode, productNode, webPageNode, type Crumb } from "@/lib/seo/json-ld";
+import { breadcrumbNode, faqNode, itemListNode, productNode, webPageNode, type Crumb } from "@/lib/seo/json-ld";
+import { mergeSchema } from "@/lib/seo/page-schema";
 import { deriveDescription } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/seo/site";
 import type { SiteSettings } from "@/lib/settings";
@@ -45,7 +46,7 @@ export async function FamilyView({
   crumbs: Crumb[];
   siblings: { slug: string; name: string; familyTitle: string | null }[];
   /** Tek ürünlü kategorinin uzun SEO metni (getSoleProductCategory); Showroom bandının üstünde gösterilir. */
-  categoryArticle?: { name: string; content: string | null } | null;
+  categoryArticle?: { name: string; content: string | null; schemaJsonLd?: string | null } | null;
   settings: SiteSettings;
   form: { categories: { id: string; name: string }[]; products: { id: string; name: string; categoryId: string }[] };
 }) {
@@ -82,7 +83,7 @@ export async function FamilyView({
   return (
     <>
       <JsonLd
-        data={graph(
+        data={mergeSchema([
           webPageNode({ path, name: product.name, description, type: "CollectionPage", hasBreadcrumb: true, dateModified: product.updatedAt }),
           breadcrumbNode(path, crumbs),
           productNode({
@@ -96,7 +97,7 @@ export async function FamilyView({
           }),
           itemListNode(path, grid.map((g) => ({ name: `${g.name} (${g.code})`, path: g.href }))),
           faqNode(path, schemaFaqs),
-        )}
+        ], categoryArticle?.schemaJsonLd, path)}
       />
 
       <article className="bg-paper">

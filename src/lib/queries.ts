@@ -334,10 +334,11 @@ export const getSoleProductCategory = cache(async (categoryId: string) => {
       name: true,
       heroTitle: true,
       content: true,
+      schemaJsonLd: true,
       children: { where: { active: true }, select: { id: true } },
       products: { where: { active: true }, select: { slug: true }, take: 2 },
     },
   });
   if (!c || c.children.length || c.products.length !== 1) return null;
-  return { name: c.heroTitle || c.name, content: c.content, productSlug: c.products[0]!.slug };
+  return { name: c.heroTitle || c.name, content: c.content, schemaJsonLd: c.schemaJsonLd, productSlug: c.products[0]!.slug };
 });

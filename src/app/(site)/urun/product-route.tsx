@@ -30,7 +30,8 @@ import { keyFacts, routes, technicalRows, type TechRow } from "@/lib/catalog";
 import { getCollectionSiblings, getFormOptions, getProductBySlug, getRelatedProducts, getSoleProductCategory } from "@/lib/queries";
 import { getSiteSettings, telHref, whatsappHref } from "@/lib/settings";
 import { getImageMeta } from "@/lib/seo/image-meta";
-import { breadcrumbNode, faqNode, graph, ids, imageNode, productNode, webPageNode, type Crumb } from "@/lib/seo/json-ld";
+import { breadcrumbNode, faqNode, imageNode, productNode, webPageNode, type Crumb } from "@/lib/seo/json-ld";
+import { mergeSchema } from "@/lib/seo/page-schema";
 import { buildEntityMetadata, deriveDescription } from "@/lib/seo/metadata";
 import { absoluteUrl } from "@/lib/seo/site";
 import { withInternalLinks } from "@/lib/internal-links";
@@ -158,9 +159,9 @@ export async function ProductRoute({ slug, at }: { slug: string; at: string }) {
   return (
     <>
       <JsonLd
-        data={graph(
+        data={mergeSchema([
           primary ? imageNode(path, { url: primary.url, alt: primary.alt, meta: primaryMeta }) : null,
-          webPageNode({ path, name: product.name, description, type: "ItemPage", hasBreadcrumb: true, hasPrimaryImage: Boolean(primary), mainEntityId: ids.product(path), dateModified: product.updatedAt }),
+          webPageNode({ path, name: product.name, description, type: "ItemPage", hasBreadcrumb: true, hasPrimaryImage: Boolean(primary), dateModified: product.updatedAt }),
           breadcrumbNode(path, crumbs),
           productNode({
             path,
@@ -177,7 +178,7 @@ export async function ProductRoute({ slug, at }: { slug: string; at: string }) {
             ],
           }),
           faqNode(path, [...faqs, ...extractFaq(categoryArticle?.content)]),
-        )}
+        ], categoryArticle?.schemaJsonLd, path)}
       />
 
       <article className="bg-paper">

@@ -8,6 +8,7 @@ import { storedJsonLd } from "@/lib/admin/json-ld-field";
 import { getImageMeta } from "@/lib/seo/image-meta";
 import { articleNode, breadcrumbNode, faqNode, graph, ids, imageNode, itemListNode, webPageNode, type Crumb } from "@/lib/seo/json-ld";
 import { deriveDescription } from "@/lib/seo/metadata";
+import { canonicalUrl } from "@/lib/seo/site";
 
 type Node = Record<string, unknown>;
 
@@ -110,15 +111,33 @@ export async function categorySchemaNodes(category: CategorySchemaInput, product
 const typesOf = (n: Node) => [n["@type"]].flat().filter((t): t is string => typeof t === "string");
 const flatten = (nodes: Node[]): Node[] => nodes.flatMap((n) => (Array.isArray(n["@graph"]) ? flatten(n["@graph"] as Node[]) : [n]));
 
+/** Sayfa düğümünün alt türleri aynı düğüm sayılır: panelde WebPage varsa otomatik CollectionPage/ItemPage basılmaz. */
+const PAGE_TYPES = new Set(["WebPage", "CollectionPage", "ItemPage", "AboutPage", "ContactPage"]);
+const kindsOf = (n: Node) => typesOf(n).map((t) => (PAGE_TYPES.has(t) ? "WebPage" : t));
+
+/** Düğümün @id'si sitenin başka bir sayfasını mı gösteriyor? (@id yoksa veya kendi sayfasıysa hayır.) */
+function belongsElsewhere(n: Node, path: string): boolean {
+  const id = typeof n["@id"] === "string" ? n["@id"] : "";
+  if (!id || id.startsWith("#")) return false;
+  try {
+    return canonicalUrl(id) !== canonicalUrl(path);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Otomatik düğümler + panelden girilen kod. Panel kodunda bulunan bir tür (ör. FAQPage) otomatik
  * karşılığının yerine geçer; olmayan türler otomatik kalır; yeni türler (HowTo vb.) eklenir.
  * Böylece hiçbir tür iki kez basılmaz. Sonuç tek bir @graph.
+ *
+ * `onlyForPath`: tek ürünlü kategorinin kaydı hem kategori hem ürün adresinde okunur; ürün sayfasında @id'si
+ * başka sayfayı gösteren düğümler atlanır.
  */
-export function mergeSchema(auto: Node[], stored: string | null | undefined): Node {
-  const custom = flatten(storedJsonLd(stored)).map((n) => Object.fromEntries(Object.entries(n).filter(([k]) => k !== "@context")));
-  const overridden = new Set(custom.flatMap(typesOf));
-  return graph(...auto.filter((n) => !typesOf(n).some((t) => overridden.has(t))), ...custom);
+export function mergeSchema(auto: (Node | null | undefined)[], stored: string | null | undefined, onlyForPath?: string): Node {
+  const custom = flatten(storedJsonLd(stored)).map((n) => Object.fromEntries(Object.entries(n).filter(([k]) => k !== "@context"))).filter((n) => !onlyForPath || !belongsElsewhere(n, onlyForPath));
+  const overridden = new Set(custom.flatMap(kindsOf));
+  return graph(...auto.filter((n): n is Node => Boolean(n)).filter((n) => !kindsOf(n).some((t) => overridden.has(t))), ...custom);
 }
 
 /** Panel önizlemesi: düzenlemeye hazır, girintili JSON-LD (script etiketiyle). */

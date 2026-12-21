@@ -170,6 +170,10 @@ export function webPageNode(input: {
   };
 }
 
+/**
+ * Product düğümü yalnızca gerçek fiyat varsa üretilir. Google, offers / review / aggregateRating içermeyen Product'ı
+ * hatalı sayar; ürünler özel ölçü ve teklif usulü olduğundan fiyat girilmemiş üründe düğüm hiç basılmaz (uydurma veri yok).
+ */
 export function productNode(input: {
   path: string;
   name: string;
@@ -179,7 +183,10 @@ export function productNode(input: {
   modelCode?: string | null;
   brand?: string | null;
   properties: { name: string; value: string; unitText?: string | null }[];
-}): Node {
+  /** Sayfada da görünen gerçek satış fiyatı. Yoksa Product düğümü basılmaz. */
+  offer?: { price: number; priceCurrency: string } | null;
+}): Node | null {
+  if (!input.offer || !(input.offer.price > 0)) return null;
   const brand = input.brand?.trim();
   return {
     "@type": "Product",
@@ -192,6 +199,7 @@ export function productNode(input: {
     ...(brand
       ? { brand: /^bifire$/i.test(brand) ? { "@id": ids.organization() } : { "@type": "Brand", name: brand } }
       : {}),
+    offers: { "@type": "Offer", price: input.offer.price, priceCurrency: input.offer.priceCurrency, url: canonicalUrl(input.path) },
     mainEntityOfPage: { "@id": ids.webpage(input.path) },
     ...(input.category ? { category: input.category } : {}),
     ...(input.modelCode ? { model: input.modelCode, mpn: input.modelCode } : {}),
