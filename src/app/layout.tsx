@@ -13,7 +13,12 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   formatDetection: { telephone: false },
   // Pinterest alan adı doğrulaması: <meta name="p:domain_verify" …> tüm sayfalarda.
-  verification: { other: { "p:domain_verify": "d143fa844fff007e57a708f50a1036e8" } },
+  verification: {
+    other: {
+      "p:domain_verify": "d143fa844fff007e57a708f50a1036e8",
+      "business-profile-verification": "GpDG68Q9I6G0TUkjY3YCiqjHZb70k0GnZ4cZ9vCk09k",
+    },
+  },
 };
 
 export const viewport: Viewport = {
