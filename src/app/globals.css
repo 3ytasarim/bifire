@@ -230,6 +230,41 @@
   .rich table :is(th, td):last-child {
     padding-inline-end: 1.25rem;
   }
+  /* Kaydırılabilir tablo kutusu: kart görünümü kutuda, tablo kendi anlamıyla (display: table) kalır */
+  .rich .bf-scroll {
+    @apply my-8 max-w-full overflow-x-auto rounded-2xl border border-linen bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember;
+  }
+  .rich .bf-scroll table {
+    @apply my-0! table w-full min-w-[36rem] overflow-visible rounded-none border-0;
+  }
+  .rich .bf-scroll :is(th, td):first-child {
+    padding-inline-start: 1.25rem !important;
+  }
+  .rich .bf-scroll :is(th, td):last-child {
+    padding-inline-end: 1.25rem !important;
+  }
+  .rich .bf-scroll tbody th {
+    @apply border-t border-linen align-top;
+  }
+  .rich :where(figure) {
+    @apply my-10;
+  }
+  .rich :where(figure img) {
+    @apply my-0! rounded-2xl border border-linen;
+  }
+  .rich :where(figcaption) {
+    @apply mt-3 text-[14px] leading-relaxed text-steel;
+  }
+  /* İndirilebilir form kutusu: başlık + dosya düğmeleri */
+  .rich .bf-form {
+    @apply my-10 flex flex-wrap items-center gap-3 rounded-2xl border border-sand bg-bone p-6;
+  }
+  .rich .bf-form strong {
+    @apply mb-1 w-full font-display text-xl leading-snug font-semibold text-ink;
+  }
+  .rich .bf-form a {
+    @apply inline-flex min-h-12 items-center rounded-full bg-ink px-6 text-[14px] font-semibold text-white! no-underline! transition-colors hover:bg-ember-ink;
+  }
   /* Uzun metin kartlarında (SeoArticle) madde işaretleri: halkalı ember nokta */
   .article-card .rich :where(ul) {
     @apply list-none pl-0;

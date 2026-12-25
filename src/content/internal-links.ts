@@ -170,6 +170,22 @@ export const PAGE_LINKS: Record<string, string[]> = {
   "/mekaniniza-ozel-tasarim": ["fotoğrafınızı paylaş", "fotoğraflarınızı paylaş", "mekânınıza özel"],
 };
 
+/** İç bağlantıları metinde elle belirlenmiş rehberler: otomatik bağlantı eklenmez. */
+export const MANUAL_LINK_GUIDES = new Set([
+  "somine-alirken-nelere-dikkat-edilmeli",
+  "villa-icin-somine-secimi",
+  "elektrikli-somine-alev-efekti-ve-isitma-secim-rehberi",
+  "somine-fiyatlarini-belirleyen-unsurlar-nelerdir",
+  "somine-teklifi-nasil-karsilastirilir",
+  "somine-kesif-fotograflari-nasil-hazirlanir",
+  "somine-montaj-fiyatina-hangi-isler-dahildir",
+  "elektrikli-somine-fiyat-teklifleri-nasil-karsilastirilir",
+  "elektrikli-somine-olcusu-nasil-secilir",
+]);
+
+/** SEO başlığı uzun olan rehberler: başlığın sonuna marka eklenmez, girildiği gibi kullanılır. */
+export const EXACT_TITLE_GUIDES = new Set(["elektrikli-somine-fiyat-teklifleri-nasil-karsilastirilir"]);
+
 /** Metinlerde konusu seyrek geçen rehberler: ifadesi geçtiği yerde öncelik alır (bağlantısız kalmasınlar). */
 export const RARE_GUIDES: readonly string[] = [
   "l-tipi-ve-u-tipi-somine-arasindaki-farklar",

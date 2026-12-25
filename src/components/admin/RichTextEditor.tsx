@@ -34,6 +34,9 @@ function prettyHtml(html: string): string {
   return html.replace(/(<\/(?:p|h2|h3|h4|ul|ol|li|blockquote|figure|table)>|<hr\s*\/?>)(?!\n)/g, "$1\n").trim();
 }
 
+/** Görsel editörün tanımadığı ögeler (tablo, açıklamalı görsel, form kutusu): görsel modda düzenlenirse silinirler. */
+const SOURCE_ONLY = /<(table|figure)\b|class="bf-/i;
+
 /**
  * Blog / ürün / proje / kategori içerikleri için zengin metin editörü (Tiptap v3 — Mezbaha ve SYMC'de
  * üretimde kullanılan editör). Yapıştırılan HTML editör şemasına göre süzülür (izin verilmeyen etiket ve
@@ -48,7 +51,7 @@ export function RichTextEditor({ name, label, defaultValue, placeholder = "Yazma
   const error = useFieldError(name);
   const editorWrapRef = useRef<HTMLDivElement>(null);
   // HTML (kaynak) modu: içerik doğrudan düzenlenir; görsel moda dönerken editör şemasına göre süzülür.
-  const [source, setSource] = useState(false);
+  const [source, setSource] = useState(() => SOURCE_ONLY.test(defaultValue ?? ""));
   // Görsel moda dönerken ayrılan JSON-LD script blokları (editör şeması script tutmaz); kayıtta sunucu bunları ayırır.
   const [scripts, setScripts] = useState("");
 
@@ -60,6 +63,7 @@ export function RichTextEditor({ name, label, defaultValue, placeholder = "Yazma
       setSource(true);
       return;
     }
+    if (SOURCE_ONLY.test(html) && !window.confirm("Bu içerikte tablo, açıklamalı görsel veya form kutusu var. Görsel düzenleyiciye geçerseniz bunlar silinir. Devam edilsin mi?")) return;
     const { html: rest, blocks } = extractJsonLdScripts(html);
     setScripts(blocks.map((b) => `<script type="application/ld+json">${b}</script>`).join("\n"));
     editor.commands.setContent(rest, { emitUpdate: false });

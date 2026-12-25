@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { AreaToc } from "@/components/areas/AreaToc";
 import { NEXT_STEPS, guideCategoryBySlug } from "@/content/guide";
+import { EXACT_TITLE_GUIDES, MANUAL_LINK_GUIDES } from "@/content/internal-links";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,6 +22,9 @@ import type { Crumb } from "@/lib/seo/json-ld";
 import { buildEntityMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
+
+/** Güncelleme tarihi, yazı yayından en az bir hafta sonra yenilendiyse gösterilir (yayın sonrası küçük düzeltmelerde değil). */
+const UPDATE_SHOWN_AFTER = 7 * 24 * 60 * 60 * 1000;
 
 export function generateStaticParams() {
   return [];
@@ -42,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     type: "article",
     publishedTime: p.publishedAt,
     modifiedTime: p.updatedAt,
+    exactTitle: EXACT_TITLE_GUIDES.has(slug),
   });
 }
 
@@ -56,7 +61,7 @@ export default async function PostPage({ params }: Props) {
   const category = guideCategoryBySlug(post.category);
   const next = post.nextStep ? NEXT_STEPS[post.nextStep] : null;
   const path = routes.post(post.slug);
-  const body = withHeadingIds(await withInternalLinks(post.content, { self: [path], prefer: related.map((p) => routes.post(p.slug)) }));
+  const body = withHeadingIds(await withInternalLinks(post.content, { self: [path], prefer: related.map((p) => routes.post(p.slug)), ...(MANUAL_LINK_GUIDES.has(slug) ? { limits: { guide: 0, category: 0, page: 0 } } : {}) }));
   const crumbs: Crumb[] = [
     { name: "Ana Sayfa", path: "/" },
     { name: "Şömine Rehberi", path: routes.blog },
@@ -87,6 +92,11 @@ export default async function PostPage({ params }: Props) {
             <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[13px] tracking-[0.1em] text-stone uppercase">
               {post.author ? <span>{post.author}</span> : null}
               {post.publishedAt ? <time dateTime={post.publishedAt.toISOString()}>{formatDate(post.publishedAt)}</time> : null}
+              {post.publishedAt && post.updatedAt.getTime() - post.publishedAt.getTime() > UPDATE_SHOWN_AFTER ? (
+                <span>
+                  Güncelleme: <time dateTime={post.updatedAt.toISOString()}>{formatDate(post.updatedAt)}</time>
+                </span>
+              ) : null}
               {text ? <span>{readingMinutes(text)} dk okuma</span> : null}
             </p>
           </div>

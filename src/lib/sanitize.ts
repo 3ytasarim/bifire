@@ -31,17 +31,27 @@ const ALLOWED_TAGS = [
   "tr",
   "th",
   "td",
+  // Rehber makaleleri: açıklamalı görsel ve kaydırılabilir tablo kutusu (div yalnızca .bf-scroll olarak kalır)
+  "figure",
+  "figcaption",
+  "div",
 ];
+
+/** public/rehber-dosyalari: makalelerdeki şema görselleri ve indirilebilir formlar. */
+const GUIDE_FILES = "/rehber-dosyalari/";
 
 export function sanitizeRichText(html: string | null | undefined): string {
   if (!html) return "";
   const clean = sanitizeHtml(html, {
     allowedTags: ALLOWED_TAGS,
     allowedAttributes: {
-      a: ["href", "rel", "target"],
+      a: ["href", "rel", "target", "download"],
       img: ["src", "alt", "width", "height"],
       h2: ["id"],
+      th: ["scope"],
+      div: ["role", "aria-label", "tabindex"],
     },
+    allowedClasses: { p: ["bf-form"], div: ["bf-scroll"] },
     allowedSchemes: ["http", "https", "mailto", "tel"],
     allowedSchemesByTag: { img: ["http", "https"] },
     allowProtocolRelative: false,
@@ -56,12 +66,18 @@ export function sanitizeRichText(html: string | null | undefined): string {
           attribs: {
             href,
             ...(external ? { target: "_blank", rel: "noopener noreferrer" } : {}),
+            ...(href.startsWith(GUIDE_FILES) && "download" in attribs ? { download: href.slice(GUIDE_FILES.length) } : {}),
           },
         };
       },
+      // Tablo kutusu dışındaki div'ler izinli olmayan bir ada çevrilir: etiket düşer, içindeki metin kalır.
+      div: (_tagName, attribs) =>
+        attribs.class === "bf-scroll"
+          ? { tagName: "div", attribs: { class: "bf-scroll", role: "region", "aria-label": attribs["aria-label"] || "Tablo", tabindex: "0" } }
+          : { tagName: "x-div", attribs: {} as Record<string, string> },
     },
     // Görsel yalnızca kendi medya deposundan (/uploads/...) veya https kaynaktan olabilir; diğerleri tamamen atılır.
-    exclusiveFilter: (frame) => frame.tag === "img" && !/^(\/uploads\/|https:\/\/)/.test(frame.attribs.src ?? ""),
+    exclusiveFilter: (frame) => frame.tag === "img" && !/^(\/uploads\/|\/rehber-dosyalari\/|https:\/\/)/.test(frame.attribs.src ?? ""),
     disallowedTagsMode: "discard",
   });
   // Tiptap boş editörde "<p></p>" üretir; boş başlıklar da (yanlışlıkla uygulanan H2 vb.) atılır.
