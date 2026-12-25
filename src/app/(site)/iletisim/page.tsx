@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { WhatsappIcon } from "@/components/site/Icons";
+import { HoursList } from "@/components/site/HoursList";
 import { JsonLd } from "@/components/site/JsonLd";
 import { PageHero } from "@/components/site/PageHero";
 import { RequestForm } from "@/components/site/RequestForm";
@@ -42,8 +43,8 @@ export default async function ContactPage() {
     wa && { icon: WhatsappIcon, label: "WhatsApp", value: "Mesaj gönderin", href: wa, external: true },
     s.email && { icon: Mail, label: "E-posta", value: s.email, href: `mailto:${s.email}` },
     s.address && { icon: MapPin, label: "Adres", value: s.address, href: s.mapsUrl ?? undefined, external: true },
-    s.workingHours && { icon: Clock, label: "Çalışma saatleri", value: s.workingHours },
-  ].filter(Boolean) as { icon: typeof Phone; label: string; value: string; href?: string; external?: boolean }[];
+    s.workingHours && { icon: Clock, label: "Çalışma saatleri", value: s.workingHours, hours: true },
+  ].filter(Boolean) as { icon: typeof Phone; label: string; value: string; href?: string; external?: boolean; hours?: boolean }[];
 
   return (
     <>
@@ -68,7 +69,7 @@ export default async function ContactPage() {
                       <Icon className="mt-1 h-5 w-5 shrink-0 text-ember" />
                       <span>
                         <span className="block text-[11px] font-semibold tracking-[0.2em] text-stone uppercase">{it.label}</span>
-                        <span className="mt-1 block text-[17px] font-medium text-ink">{it.value}</span>
+                        <span className="mt-1 block text-[17px] font-medium text-ink">{it.hours ? <HoursList text={it.value} className="sm:min-w-72" /> : it.value}</span>
                       </span>
                     </>
                   );

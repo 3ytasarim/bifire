@@ -1,7 +1,10 @@
 const DEV_FALLBACK_ORIGIN = "http://localhost:3000";
 const LOCAL_HOST = /^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\])$/i;
 
+/** Sayfa başlıklarının sonuna eklenen kısa ad. */
 export const SITE_NAME = "Bifire";
+/** Arama motorlarına bildirilen marka adı (Organization, WebSite, og:site_name). KVKK metnindeki firma adından bağımsızdır. */
+export const BRAND_NAME = "Bifire Şömine";
 export const SITE_LOCALE = "tr_TR";
 export const SITE_LANG = "tr-TR";
 

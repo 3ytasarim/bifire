@@ -45,8 +45,19 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   return row ?? { ...EMPTY, updatedAt: new Date(0) };
 });
 
+/** Yerel numara (0554 …) → E.164 (+90554…). Uluslararası yazılmış numara (+… veya 00…) ülke koduyla korunur. */
+export function intlPhone(phone: string): string {
+  const d = phone.replace(/\D/g, "");
+  if (phone.trim().startsWith("+")) return `+${d}`;
+  if (d.startsWith("00")) return `+${d.slice(2)}`;
+  if (d.length === 11 && d.startsWith("0")) return `+90${d.slice(1)}`;
+  if (d.length === 12 && d.startsWith("90")) return `+${d}`;
+  if (d.length === 10) return `+90${d}`;
+  return d;
+}
+
 export function telHref(phone: string): string {
-  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+  return `tel:${intlPhone(phone)}`;
 }
 
 /** wa.me bağlantısı; numara ve hazır mesaj Site Ayarları'ndan gelir (hard-code yok). */

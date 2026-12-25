@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { getSiteSettings } from "@/lib/settings";
 import { htmlToText } from "@/lib/sanitize";
 import { getImageMeta } from "./image-meta";
-import { absoluteUrl, canonicalUrl, SITE_LOCALE, SITE_NAME } from "./site";
+import { absoluteUrl, BRAND_NAME, canonicalUrl, SITE_LOCALE, SITE_NAME } from "./site";
 import { pageDefaults, STATIC_PAGES, type StaticPageKey } from "./static-pages";
 
 /** Marka yoksa ekler: "Şömine Hazneleri" → "Şömine Hazneleri | Bifire". Zaten markalıysa dokunmaz. */
@@ -89,7 +89,7 @@ export async function buildMetadata(input: BuildInput): Promise<Metadata> {
     openGraph: {
       type: input.type ?? "website",
       locale: SITE_LOCALE,
-      siteName: settings.companyName || SITE_NAME,
+      siteName: BRAND_NAME,
       url,
       title: ogTitle,
       description: ogDescription,
@@ -126,10 +126,12 @@ export function buildEntityMetadata(input: {
   type?: "website" | "article";
   publishedTime?: Date | null;
   modifiedTime?: Date | null;
+  /** SEO başlığı girildiği gibi kullanılır (marka eklenmez). */
+  exactTitle?: boolean;
 }): Promise<Metadata> {
   const { seo } = input;
   return buildMetadata({
-    title: seo.metaTitle?.trim() ? withBrand(seo.metaTitle) : withBrand(input.name),
+    title: seo.metaTitle?.trim() ? (input.exactTitle ? seo.metaTitle.trim() : withBrand(seo.metaTitle)) : withBrand(input.name),
     description: seo.metaDescription?.trim() || deriveDescription(...input.fallbackDescription) || `${input.name} — ${SITE_NAME}`,
     keywords: seo.metaKeywords,
     path: input.path,

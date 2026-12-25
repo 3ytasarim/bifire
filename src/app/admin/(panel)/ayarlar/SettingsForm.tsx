@@ -74,7 +74,7 @@ export function SettingsForm({ s }: { s: Omit<SiteSetting, "updatedAt"> }) {
               <TextInput name="email" label="E-posta" type="email" defaultValue={s.email ?? ""} maxLength={160} />
             </div>
             <TextArea name="address" label="Adres" rows={2} maxLength={400} defaultValue={s.address ?? ""} />
-            <TextInput name="workingHours" label="Çalışma saatleri" placeholder="Hafta içi 09:00–18:00" defaultValue={s.workingHours ?? ""} maxLength={160} />
+            <TextArea name="workingHours" label="Çalışma saatleri" rows={3} placeholder={"Pazartesi – Cuma: 09.00 – 18.00\nCumartesi: 10.00 – 18.00\nPazar: Kapalı"} defaultValue={s.workingHours ?? ""} maxLength={300} hint="Her satıra bir kural yazın. İletişim, showroom, footer ve Google’a bildirilen saatler buradan gelir." />
             <TextInput name="mapsUrl" label="Google Maps bağlantısı" placeholder="https://maps.app.goo.gl/…" defaultValue={s.mapsUrl ?? ""} maxLength={500} />
             <TextInput name="mapsEmbedUrl" label="Google Maps embed adresi" placeholder="https://www.google.com/maps/embed?pb=…" defaultValue={s.mapsEmbedUrl ?? ""} maxLength={500} hint="Google Maps › Paylaş › Harita yerleştir › iframe'deki src adresi. İletişim sayfasında harita olarak gösterilir." />
           </Section>

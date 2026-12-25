@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Clock, MapPin, Navigation, Phone } from "lucide-react";
 import { FaqList } from "@/components/site/FaqList";
+import { HoursList } from "@/components/site/HoursList";
 import { JsonLd } from "@/components/site/JsonLd";
 import { PageHero } from "@/components/site/PageHero";
 import { RequestForm } from "@/components/site/RequestForm";
@@ -65,8 +66,10 @@ export default async function ShowroomPage() {
                   <div className="flex gap-4">
                     <Clock aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-ember" />
                     <div>
-                      <dt className="text-[11px] font-semibold tracking-[0.2em] text-stone uppercase">Ziyaret saatleri</dt>
-                      <dd className="mt-1 text-[16px] text-ink">{s.workingHours}</dd>
+                      <dt className="text-[11px] font-semibold tracking-[0.2em] text-stone uppercase">Çalışma saatleri</dt>
+                      <dd className="mt-1 text-[16px] text-ink">
+                        <HoursList text={s.workingHours} className="sm:min-w-72" />
+                      </dd>
                     </div>
                   </div>
                 ) : null}
@@ -138,6 +141,12 @@ export default async function ShowroomPage() {
               Kararınızı yerinde somutlaştıralım.
             </h2>
             <p className="lead mt-6 text-steel">Planınızı ve beğendiğiniz örnekleri getirin. Cam yönü, kaplama ve kullanım ayrıntılarını birlikte görüşelim.</p>
+            {s.workingHours ? (
+              <div className="mt-8 border-t border-sand pt-6">
+                <h3 className="text-[11px] font-semibold tracking-[0.2em] text-stone uppercase">Çalışma saatleri</h3>
+                <HoursList text={s.workingHours} className="mt-3 max-w-80 text-[16px] text-ink" />
+              </div>
+            ) : null}
           </div>
           <div className="lg:col-span-7">
             <RequestForm type="SHOWROOM" categories={categories} products={products} sourcePath={routes.showroom} submitLabel="Ziyaret talebimi gönder" showroomToggle district />

@@ -108,7 +108,10 @@ export default async function AboutPage() {
             <p className="mt-5 font-display text-[1.35rem] leading-snug tracking-[-0.02em] text-ink sm:text-[1.6rem]">Bifire Şömine, bu bütüne hâkim olma düşüncesinden doğdu.</p>
           </Reveal>
           <Reveal className="lg:col-span-8" delay={0.08}>
-            <p className="text-[18px] leading-relaxed text-steel sm:text-[20px]">
+            <p className="text-[18px] leading-relaxed text-ink sm:text-[20px]">
+              Bifire Şömine, 2020 yılında kurulan Biwool’un şömine markasıdır. İstanbul Tuzla’da odunlu şömine üretimi, projelendirme ve montaj hizmeti sunar. Modelleri Tuzla’daki fabrika showroomunda inceleyebilirsiniz.
+            </p>
+            <p className="mt-5 text-[18px] leading-relaxed text-steel sm:text-[20px]">
               Biwool’un yalıtım üretiminden gelen bilgi birikimini; şömine tasarımı, üretimi ve uygulamasıyla buluşturduk. Yaşam alanında güçlü bir iz bırakan tasarımlar geliştirirken, o görünümü taşıyan teknik detaylara da aynı özeni gösteriyoruz.
             </p>
             {/* Bölüm içindekiler: dört unsur tek bakışta, her biri bölümüne atlar */}

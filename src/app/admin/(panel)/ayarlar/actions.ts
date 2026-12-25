@@ -5,6 +5,7 @@ import { formObject, optional, optionalImage, optionalVideo, zodErrors, type Act
 import { revalidateSite } from "@/lib/admin/revalidate";
 import { requireAdmin } from "@/lib/auth/guard";
 import { prisma } from "@/lib/db";
+import { parseHours } from "@/lib/hours";
 
 const https = z
   .string()
@@ -36,7 +37,7 @@ const schema = z.object({
   address: optional(400),
   mapsUrl: https,
   mapsEmbedUrl: https,
-  workingHours: optional(160),
+  workingHours: optional(300).refine((v) => !v || parseHours(v) !== null, "Her satır “Pazartesi – Cuma: 09.00 – 18.00” veya “Pazar: Kapalı” biçiminde olmalı; bir gün iki kez yazılamaz."),
   instagramUrl: https,
   facebookUrl: https,
   youtubeUrl: https,

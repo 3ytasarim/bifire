@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { ArrowUp, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { routes } from "@/lib/catalog";
 import { getNavCategories } from "@/lib/queries";
 import { getSiteSettings, socialLinks, telHref } from "@/lib/settings";
+import { BRAND_NAME } from "@/lib/seo/site";
+import { HoursList } from "./HoursList";
 import { SOCIAL_ICONS } from "./Icons";
 import { Wordmark } from "./Wordmark";
 
@@ -63,7 +65,7 @@ export async function Footer() {
                       href={x.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${s.companyName} ${x.label} hesabı`}
+                      aria-label={`${BRAND_NAME} ${x.label} ${x.kind === "linkedin" ? "şirket sayfası" : "hesabı"}`}
                       className="flex h-10 w-10 items-center justify-center rounded-full border border-sand bg-white transition-colors hover:border-ember hover:text-ember-ink"
                     >
                       <Icon className="h-4 w-4" />
@@ -122,6 +124,15 @@ export async function Footer() {
                 </a>
               ) : null}
             </address>
+          ) : null}
+          {s.workingHours ? (
+            <div className="mt-1 flex items-start gap-2.5 py-1.5 text-[14px] leading-relaxed">
+              <Clock aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-ember" />
+              <div className="max-w-64 grow">
+                <h4 className="sr-only">Çalışma saatleri</h4>
+                <HoursList text={s.workingHours} />
+              </div>
+            </div>
           ) : null}
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { routes } from "@/lib/catalog";
 import { getSiteSettings } from "@/lib/settings";
-import { canonicalUrl } from "@/lib/seo/site";
+import { BRAND_NAME, canonicalUrl } from "@/lib/seo/site";
 import { FEATURES } from "@/lib/features";
 
 export const revalidate = 3600;
@@ -20,7 +20,7 @@ export async function GET() {
   ]);
 
   const lines = [
-    `# ${s.companyName}`,
+    `# ${BRAND_NAME}`,
     "",
     `> ${s.footerDescription || "Bifire; şömine hazneleri, elektrikli, doğalgazlı, bioethanol ve bahçe şömineleri sunan, projeye özel şömine çözümleri tasarlayan ve uygulayan bir şömine markasıdır."}`,
     "",

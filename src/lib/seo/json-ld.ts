@@ -1,9 +1,10 @@
 import "server-only";
 import { PROVINCE_NAMES } from "@/content/service-areas/names";
 import type { SiteSettings } from "@/lib/settings";
-import { socialLinks } from "@/lib/settings";
+import { parseHours } from "@/lib/hours";
+import { intlPhone, socialLinks } from "@/lib/settings";
 import type { ImageMeta } from "./image-meta";
-import { absoluteUrl, canonicalUrl, getSiteUrl, SITE_LANG, SITE_NAME } from "./site";
+import { absoluteUrl, BRAND_NAME, canonicalUrl, getSiteUrl, SITE_LANG, SITE_NAME } from "./site";
 
 /**
  * Site genelinde birbirine @id ile bağlı JSON-LD grafiği:
@@ -44,24 +45,33 @@ export function serializeJsonLd(data: unknown): string {
 
 /** Doğrulanmış firma konumu (fabrika showroom) ve öncelikli hizmet bölgesi — yerel SEO için. */
 const LOCALITY = { locality: "Tuzla", region: "İstanbul", country: "TR" } as const;
-/** Yerel numara (0554 …) → E.164 (+90554…): arama motorları ve haritalar uluslararası biçimi tercih eder. */
-const intlPhone = (p: string) => {
-  const d = p.replace(/D/g, "");
-  return d.startsWith("90") ? `+${d}` : d.startsWith("0") ? `+90${d.slice(1)}` : p;
+/** Adresin sonundaki posta kodu + ilçe / il: "…, 34956 Tuzla / İstanbul" ya da "…, Tuzla, İstanbul 34956". */
+const ADDRESS_TAIL = /,?\s*(?:(\d{5})\s+Tuzla\s*[/,]\s*İstanbul|Tuzla\s*[/,]\s*İstanbul\s+(\d{5}))\s*$/;
+const postalCodeOf = (a: string) => {
+  const m = a.match(ADDRESS_TAIL);
+  return m?.[1] ?? m?.[2];
 };
-/** Adresin sonundaki 5 haneli posta kodu (ör. "… İstanbul 34956"). */
-const postalCodeOf = (a: string) => a.match(/\b(\d{5})\s*$/)?.[1];
+/** Haftalık saatler; kapalı gün Google'ın tam gün kapalı gösterimiyle (00:00 – 00:00) yazılır. */
+const openingHours = (text: string | null) =>
+  parseHours(text)?.map((r) => ({
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: r.days.map((d) => `https://schema.org/${d}`),
+    opens: r.opens ?? "00:00",
+    closes: r.closes ?? "00:00",
+  }));
 /** Hizmet bölgesi illeri (content/service-areas: 17 il). */
 const AREA_SERVED = PROVINCE_NAMES.map((p) => p.name);
 
 export function organizationNode(s: SiteSettings, logo?: { url: string; meta: ImageMeta | null }): Node {
   const site = getSiteUrl();
-  const sameAs = socialLinks(s).map((x) => x.url);
+  const sameAs = [...new Set(socialLinks(s).map((x) => x.url))];
+  const hours = openingHours(s.workingHours);
   return {
     // Kendi üretimi ve Tuzla fabrika showroomu olan şömine firması: Organization + yerel işletme alt türü.
     "@type": ["Organization", "HomeAndConstructionBusiness"],
     "@id": ids.organization(),
-    name: s.companyName || SITE_NAME,
+    name: BRAND_NAME,
+    alternateName: SITE_NAME,
     url: `${site}/`,
     ...(logo
       ? {
@@ -81,7 +91,7 @@ export function organizationNode(s: SiteSettings, logo?: { url: string; meta: Im
     ...(s.phone ? { telephone: intlPhone(s.phone) } : {}),
     address: {
       "@type": "PostalAddress",
-      ...(s.address ? { streetAddress: s.address.replace(/,?\s*Tuzla,\s*İstanbul\s*\d{5}\s*$/, "") } : {}),
+      ...(s.address ? { streetAddress: s.address.replace(ADDRESS_TAIL, "") } : {}),
       ...(s.address && postalCodeOf(s.address) ? { postalCode: postalCodeOf(s.address) } : {}),
       addressLocality: LOCALITY.locality,
       addressRegion: LOCALITY.region,
@@ -100,16 +110,18 @@ export function organizationNode(s: SiteSettings, logo?: { url: string; meta: Im
           },
         }
       : {}),
+    ...(hours ? { openingHoursSpecification: hours } : {}),
     ...(sameAs.length ? { sameAs } : {}),
   };
 }
 
-export function websiteNode(s: SiteSettings): Node {
+export function websiteNode(): Node {
   return {
     "@type": "WebSite",
     "@id": ids.website(),
     url: `${getSiteUrl()}/`,
-    name: s.companyName || SITE_NAME,
+    name: BRAND_NAME,
+    alternateName: SITE_NAME,
     inLanguage: SITE_LANG,
     publisher: { "@id": ids.organization() },
   };

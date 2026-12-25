@@ -28,7 +28,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       {/* Organization + WebSite: site genelinde TEK tanım; sayfa şemaları bunlara @id ile bağlanır. */}
-      <JsonLd data={graph(organizationNode(s, { url: logoSrc, meta: logoMeta }), websiteNode(s))} />
+      <JsonLd data={graph(organizationNode(s, { url: logoSrc, meta: logoMeta }), websiteNode())} />
       <Header />
       <main id="icerik" tabIndex={-1} className="outline-none">
         {children}
